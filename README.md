@@ -1,3 +1,63 @@
 # PAOM website
 
-Website for PAOM (PAs in Obesity Medicine).
+The website for PAOM (PAs in Obesity Medicine). It includes a public site, an Education Hub, a member area, online joining and renewal with Stripe, and an admin portal.
+
+## What's in it
+
+| Area | Paths | Who |
+|---|---|---|
+| Public site | `/`, `/about`, `/membership`, `/education`, `/events`, `/conference`, `/contact`, `/news/[slug]` | Everyone |
+| Sign-in | `/login`, `/auth/google`, `/forgot-password`, `/reset-password/[token]` | Everyone |
+| Join and renew | `/join`, `/join/success` | Everyone |
+| Member area | `/members`, `/members/recordings`, `/members/resources`, `/members/account` | Current members (account page: any signed-in user) |
+| Admin portal | `/admin/...` | Users with the Admin role |
+
+**Admin portal**
+- **Overview:** current members, renewals due, lapsed, dues collected, and the auto-renew rate.
+- **Members:** search and filter, plan and payment history, and activity. Admins can extend a membership, set an expiry date, email a reminder, change a role, add a member, and download a CSV.
+- **Activity:** a log of sign-ins, recordings watched, live joins, resources opened, payments, and admin changes.
+- **Posts:** add and edit posts, and email a post to members.
+- **Content:** edit live events, recorded webinars, resources, and site copy (headline, mission, dues, contact email, conference link).
+- **Messages:** contact form messages.
+
+**Stack:** Next.js 14 (App Router, server actions), PostgreSQL with Prisma, Stripe Checkout and subscriptions, Google sign-in (OAuth 2.0 with PKCE), email and password sign-in with bcrypt, signed httpOnly session cookies, Resend for email, and Vercel Cron for renewal reminders.
+
+## Membership logic
+
+- New members pay through Stripe Checkout. With auto-renew on, they get a yearly Stripe subscription. With it off, they make a one-time payment. Either way, membership runs 12 months.
+- The Stripe webhook (`/api/stripe/webhook`) records payments, extends memberships when a subscription renews, marks failed renewals as "Payment due", and keeps the auto-renew setting in sync.
+- A daily cron job (`/api/cron/reminders`) emails reminders 30 and 7 days before expiry and a notice after a membership lapses. It sends each email once per expiry date.
+- Members keep access through their paid-through date even if they turn off auto-renew.
+
+## Setup checklist
+
+1. **Database.** Create a Postgres database. Neon (neon.tech, free tier) or Vercel's Storage tab with Neon both work. Copy the connection string into `DATABASE_URL`. `npm run build` runs `prisma migrate deploy`, which creates and updates the tables.
+2. **Hosting.** Import this repo into Vercel and add the environment variables from `.env.example`.
+3. **Session secret.** Set `SESSION_SECRET` to the output of `openssl rand -base64 48`.
+4. **Google sign-in.**
+   - In Google Cloud Console, go to APIs & Services, then Credentials, then Create OAuth client ID, with type "Web application".
+   - Add the authorized redirect URI `https://<your-domain>/auth/google/callback`.
+   - Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+   - The Google button appears once both are set.
+5. **Stripe.**
+   - Set `STRIPE_SECRET_KEY`. Use test mode first.
+   - Add a webhook endpoint at `https://<your-domain>/api/stripe/webhook` with the events `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
+   - Set `STRIPE_WEBHOOK_SECRET`.
+   - Turn on the Customer Portal (Settings, then Billing, then Customer portal) so members can update their card.
+6. **Email.** Create a Resend account, verify the domain, and set `RESEND_API_KEY` and `EMAIL_FROM`. Until then, emails are written to the server log instead of sent.
+7. **Cron.** Set `CRON_SECRET`. Vercel Cron calls the reminders job daily (see `vercel.json`).
+8. **First admin.** Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12 or more characters), then run `npm run db:seed` once. This also loads starter content from the current MyPA Network site. Admins can promote other members under Members.
+9. **Import current members.** Export them from the MyPA Network as CSV with columns `name,email,expires`, then run `npm run import:members -- members.csv`. Imported members sign in with Google or with "Set or reset your password".
+10. **Domain.** Point paom.org (or the chosen domain) at Vercel and update `APP_URL`.
+
+## Local development
+
+```bash
+cp .env.example .env    # fill in DATABASE_URL and SESSION_SECRET at minimum
+npm install
+npx prisma migrate dev
+npm run db:seed
+npm run dev
+```
+
+Without `STRIPE_SECRET_KEY`, local joins and renewals activate immediately with no charge, so the flow can be tested. Production always requires Stripe.

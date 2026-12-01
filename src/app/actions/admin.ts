@@ -1,0 +1,176 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import type { Prisma } from "@prisma/client";
+import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/session";
+import { COLLECTIONS } from "@/lib/collections";
+import { logActivity } from "@/lib/activity";
+import { addYear, longDate, parseDay, slugify } from "@/lib/format";
+import { appUrl, sendEmail } from "@/lib/email";
+
+const model = (name: string) => (db as any)[name];
+
+export async function saveItem(fd: FormData) {
+  await requireAdmin();
+  const col = COLLECTIONS[String(fd.get("_collection"))];
+  if (!col) redirect("/admin");
+  const id = String(fd.get("_id") ?? "");
+  const data: Record<string, unknown> = {};
+  for (const f of col.fields) {
+    const raw = fd.get(f.name);
+    const v = typeof raw === "string" ? raw.trim() : "";
+    if (f.type === "checkbox") data[f.name] = raw === "on";
+    else if (f.type === "date") data[f.name] = parseDay(v);
+    else if (f.type === "number") data[f.name] = v ? parseInt(v, 10) || 0 : 0;
+    else if (f.type === "url") {
+      if (v && !/^https?:\/\//i.test(v)) redirect(`/admin/${col.key}/${id || "new"}?err=${encodeURIComponent(`${f.label} must start with https://`)}`);
+      data[f.name] = v || null;
+    } else data[f.name] = v || null;
+    if (f.required && (data[f.name] === null || data[f.name] === "")) {
+      redirect(`/admin/${col.key}/${id || "new"}?err=${encodeURIComponent(`${f.label} is required.`)}`);
+    }
+  }
+  if (col.key === "posts") {
+    let slug = slugify(String(data.title));
+    const clash = await db.post.findFirst({ where: { slug, NOT: id ? { id } : undefined } });
+    if (clash) slug = `${slug}-${Date.now().toString(36)}`;
+    data.slug = id ? undefined : slug;
+  }
+  const saved = id ? await model(col.model).update({ where: { id }, data }) : await model(col.model).create({ data });
+  revalidatePath("/", "layout");
+  redirect(`/admin/${col.key}?saved=${encodeURIComponent(String(saved.title ?? ""))}`);
+}
+
+export async function deleteItem(fd: FormData) {
+  await requireAdmin();
+  const col = COLLECTIONS[String(fd.get("_collection"))];
+  if (!col) redirect("/admin");
+  await model(col.model).delete({ where: { id: String(fd.get("_id")) } });
+  revalidatePath("/", "layout");
+  redirect(`/admin/${col.key}?deleted=1`);
+}
+
+export async function emailPost(fd: FormData) {
+  await requireAdmin();
+  const post = await db.post.findUnique({ where: { id: String(fd.get("_id")) } });
+  if (!post) redirect("/admin/posts");
+  const recipients = await db.user.findMany({
+    where: { newsOptIn: true, membership: { status: { in: ["ACTIVE", "PAST_DUE"] }, expiresAt: { gt: new Date() } } },
+    select: { email: true },
+  });
+  for (const r of recipients) {
+    await sendEmail({
+      to: r.email,
+      subject: `PAOM: ${post.title}`,
+      text: `${post.body}\n\nRead on the website: ${appUrl()}/news/${post.slug}\n\nYou're getting this because you're a PAOM member. Change email settings: ${appUrl()}/members/account`,
+    });
+  }
+  redirect(`/admin/posts/${post.id}?sent=${recipients.length}`);
+}
+
+const siteSchema = z.object({
+  heroTitle: z.string().trim().min(1).max(200),
+  heroText: z.string().trim().min(1).max(600),
+  aboutMission: z.string().trim().min(1).max(2000),
+  dues: z.coerce.number().min(0).max(10000),
+  contactEmail: z.string().trim().email(),
+  conferenceUrl: z.string().trim().max(500).refine((v) => !v || /^https?:\/\//i.test(v), "Conference link must start with https://"),
+});
+
+export async function saveSite(fd: FormData) {
+  await requireAdmin();
+  const p = siteSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) redirect(`/admin/content?err=${encodeURIComponent(p.error.issues[0]?.message ?? "Check the form.")}`);
+  const { dues, conferenceUrl, ...rest } = p.data;
+  const data = { ...rest, duesCents: Math.round(dues * 100), conferenceUrl: conferenceUrl || null };
+  await db.siteContent.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
+  revalidatePath("/", "layout");
+  redirect("/admin/content?saved=1");
+}
+
+async function memberOrBack(fd: FormData) {
+  const admin = await requireAdmin();
+  const id = String(fd.get("userId"));
+  const user = await db.user.findUnique({ where: { id }, include: { membership: true } });
+  if (!user) redirect("/admin/members");
+  return { admin, user };
+}
+
+export async function extendMembership(fd: FormData) {
+  const { admin, user } = await memberOrBack(fd);
+  const now = new Date();
+  const base = user.membership?.expiresAt && user.membership.expiresAt > now ? user.membership.expiresAt : now;
+  const expiresAt = addYear(base);
+  await db.membership.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, amountCents: 0, status: "ACTIVE", startedAt: now, expiresAt, autoRenew: false, source: "admin" },
+    update: { status: "ACTIVE", expiresAt, startedAt: user.membership?.startedAt ?? now },
+  });
+  await logActivity(user.id, "admin", `Membership extended to ${longDate(expiresAt)} by ${admin.name}`);
+  redirect(`/admin/members/${user.id}?saved=1`);
+}
+
+export async function setExpiry(fd: FormData) {
+  const { admin, user } = await memberOrBack(fd);
+  const d = parseDay(String(fd.get("expiresAt") ?? ""));
+  if (!d) redirect(`/admin/members/${user.id}?err=${encodeURIComponent("Pick a date.")}`);
+  await db.membership.upsert({
+    where: { userId: user.id },
+    create: { userId: user.id, amountCents: 0, status: "ACTIVE", startedAt: new Date(), expiresAt: d, autoRenew: false, source: "admin" },
+    update: { expiresAt: d, status: d > new Date() ? "ACTIVE" : "LAPSED" },
+  });
+  await logActivity(user.id, "admin", `Expiry set to ${longDate(d)} by ${admin.name}`);
+  redirect(`/admin/members/${user.id}?saved=1`);
+}
+
+export async function setRole(fd: FormData) {
+  const { admin, user } = await memberOrBack(fd);
+  const role = fd.get("role") === "ADMIN" ? "ADMIN" : "MEMBER";
+  if (user.id === admin.id && role !== "ADMIN") redirect(`/admin/members/${user.id}?err=${encodeURIComponent("You can't remove your own admin access.")}`);
+  await db.user.update({ where: { id: user.id }, data: { role } });
+  await logActivity(user.id, "admin", `Role set to ${role.toLowerCase()} by ${admin.name}`);
+  redirect(`/admin/members/${user.id}?saved=1`);
+}
+
+export async function sendReminder(fd: FormData) {
+  const { admin, user } = await memberOrBack(fd);
+  const exp = user.membership?.expiresAt;
+  await sendEmail({
+    to: user.email,
+    subject: "Your PAOM membership renewal",
+    text: `Hi ${user.name.split(" ")[0]},\n\n${exp ? `Your PAOM membership ${exp > new Date() ? "runs through" : "ended on"} ${longDate(exp)}.` : "Your PAOM membership isn't active yet."} Renew in a minute here: ${appUrl()}/members/account\n\nThank you for being part of PAOM.\n\nPAs in Obesity Medicine`,
+  });
+  await logActivity(user.id, "reminder", `Renewal reminder sent by ${admin.name}`);
+  redirect(`/admin/members/${user.id}?saved=1`);
+}
+
+const addSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().toLowerCase().email(),
+  expiresAt: z.string().optional(),
+  credential: z.string().trim().max(60).optional(),
+  state: z.string().trim().max(40).optional(),
+});
+
+export async function addMember(fd: FormData) {
+  const admin = await requireAdmin();
+  const p = addSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) redirect(`/admin/members/new?err=${encodeURIComponent("Add a name and a valid email.")}`);
+  if (await db.user.findUnique({ where: { email: p.data.email } })) redirect(`/admin/members/new?err=${encodeURIComponent("A member with that email already exists.")}`);
+  const expiresAt = parseDay(p.data.expiresAt ?? "") ?? addYear(new Date());
+  const data: Prisma.UserCreateInput = {
+    email: p.data.email, name: p.data.name, credential: p.data.credential || null, state: p.data.state || null,
+    membership: { create: { amountCents: 0, status: expiresAt > new Date() ? "ACTIVE" : "LAPSED", startedAt: new Date(), expiresAt, autoRenew: false, source: "admin" } },
+  };
+  const user = await db.user.create({ data });
+  await logActivity(user.id, "admin", `Added by ${admin.name}`);
+  redirect(`/admin/members/${user.id}?saved=1`);
+}
+
+export async function markMessage(fd: FormData) {
+  await requireAdmin();
+  await db.contactMessage.update({ where: { id: String(fd.get("id")) }, data: { handled: fd.get("handled") === "1" } });
+  redirect("/admin/messages");
+}

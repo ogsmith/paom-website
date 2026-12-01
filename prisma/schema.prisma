@@ -1,0 +1,178 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum MembershipStatus {
+  PENDING   // signed up, payment not completed
+  ACTIVE
+  PAST_DUE  // renewal payment failed
+  LAPSED    // expired without renewal
+  CANCELED
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  googleId      String?   @unique
+  name          String
+  role          Role      @default(MEMBER)
+  credential    String?   // Practicing PA, PA student, Other clinician
+  state         String?
+  setting       String?   // practice setting
+  newsOptIn     Boolean   @default(true)
+  remindersOn   Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  membership    Membership?
+  payments      Payment[]
+  activity      Activity[]
+  resetTokens   PasswordResetToken[]
+  reminders     ReminderLog[]
+}
+
+model Membership {
+  id                   String           @id @default(cuid())
+  userId               String           @unique
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                 String           @default("Annual")
+  amountCents          Int
+  status               MembershipStatus @default(PENDING)
+  startedAt            DateTime?
+  expiresAt            DateTime?
+  autoRenew            Boolean          @default(true)
+  stripeCustomerId     String?          @unique
+  stripeSubscriptionId String?          @unique
+  source               String           @default("website") // website, mypa-import, admin
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+}
+
+model Payment {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountCents   Int
+  description   String
+  stripeId      String?  @unique // invoice or checkout session id
+  createdAt     DateTime @default(now())
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // signin, join, renew, watch, live, resource, reminder, admin
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model ReminderLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String   // renew-30, renew-7, lapsed, manual
+  forExpiry DateTime // expiry date the reminder was about, so each is sent once
+  sentAt    DateTime @default(now())
+
+  @@unique([userId, kind, forExpiry])
+}
+
+model Post {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  body        String
+  status      PostStatus @default(DRAFT)
+  publishedAt DateTime   @default(now())
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+/// Live webinars and events. Join links are shown only to signed-in members.
+model Event {
+  id        String   @id @default(cuid())
+  title     String
+  startsAt  DateTime
+  timeLabel String?  // e.g. "7:00 PM ET"
+  speaker   String?
+  topic     String?
+  joinUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// Recorded webinars in the Education Hub. Members only.
+model Recording {
+  id          String   @id @default(cuid())
+  title       String
+  airedOn     DateTime?
+  topic       String
+  label       String?  // "58 min", "3-part series", "Free CME"
+  description String?
+  videoUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Resource {
+  id          String   @id @default(cuid())
+  title       String
+  group       String   // heading the resource is listed under
+  type        String   @default("LINK") // LINK, PDF, DOC, VIDEO
+  url         String?
+  description String?
+  membersOnly Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Single row (id = 1) of editable site copy and settings.
+model SiteContent {
+  id            Int     @id @default(1)
+  heroTitle     String
+  heroText      String
+  aboutMission  String
+  duesCents     Int     @default(5000)
+  contactEmail  String
+  conferenceUrl String?
+  updatedAt     DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  topic     String
+  message   String
+  createdAt DateTime @default(now())
+  handled   Boolean  @default(false)
+}
