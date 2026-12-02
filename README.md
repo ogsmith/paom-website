@@ -54,7 +54,11 @@ Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images 
    - Set `STRIPE_SECRET_KEY`. Use test mode first.
    - Add a webhook endpoint at `https://<your-domain>/api/stripe/webhook` with the events `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
    - Set `STRIPE_WEBHOOK_SECRET`.
-   - Turn on the Customer Portal (Settings, then Billing, then Customer portal) so members can update their card.
+   - The site creates the "PAOM annual membership" Product and its Prices itself (one-time and yearly, one per dues amount), and a Customer Portal configuration on first use. No Dashboard setup is needed for those.
+   - One-time payments come with a paid invoice PDF that members can give their employer. Subscription renewals get invoices automatically.
+   - Members can enter promotion codes at checkout. Create them under Product catalog, then Coupons.
+   - In Settings, then Customer emails, turn on "Successful payments" and "Refunds" so Stripe emails receipts. In Billing, then Revenue recovery, turn on Smart Retries and failed-payment emails.
+   - **Tax (optional).** Membership dues are often not taxable, so check with your accountant first. To collect tax, add your origin address and registrations under Tax in the Dashboard, then set `STRIPE_AUTOMATIC_TAX=true`. Checkout will then ask for a billing address and add tax where it applies.
 6. **Email.**
    - Create a Resend account (resend.com) and add the sending domain, such as paom.org. Add the DNS records Resend shows you (SPF, DKIM) at your domain registrar.
    - Set `RESEND_API_KEY` and `EMAIL_FROM` (for example `PAOM <news@paom.org>`).
