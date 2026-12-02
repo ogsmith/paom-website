@@ -26,8 +26,10 @@ async function main() {
 
   const email = process.env.SEED_ADMIN_EMAIL?.toLowerCase();
   const pw = process.env.SEED_ADMIN_PASSWORD;
-  if (email && pw) {
-    if (pw.length < 12) throw new Error("SEED_ADMIN_PASSWORD must be at least 12 characters.");
+  if (email && pw && pw.length < 12) {
+    // Warn instead of failing: this seed also runs on every Vercel build.
+    console.warn("SEED_ADMIN_PASSWORD is shorter than 12 characters: skipped admin account.");
+  } else if (email && pw) {
     await db.user.upsert({
       where: { email },
       update: { role: "ADMIN" },
