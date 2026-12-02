@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <h2 style={{ color: "#fff" }}>PAOM site and membership</h2>
           </div>
           <div className="formrow">
-            <span style={{ color: "var(--on-navy-muted)", fontSize: ".9rem" }}>{admin.email}</span>
+            <span style={{ color: "var(--on-navy-muted)", fontSize: ".9rem" }}>{admin.username ?? admin.email}</span>
             <Link className="btn light small" href="/">View site</Link>
             <form action={logout}><button className="btn light small" type="submit">Sign out</button></form>
           </div>
@@ -27,7 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <SideNav label="Admin" links={[
             ["/admin", "Overview"], ["/admin/members", "Members"], ["/admin/activity", "Activity"], ["/admin/posts", "Posts"],
             ["/admin/events", "Live events"], ["/admin/recordings", "Recorded webinars"], ["/admin/resources", "Resources"],
-            ["/admin/content", "Site content"], ["/admin/messages", "Messages"],
+            ["/admin/board", "Board of Directors"], ["/admin/content", "Pages and settings"], ["/admin/messages", "Messages"],
           ]} />
           <div style={{ minWidth: 0 }}>{children}</div>
         </div>

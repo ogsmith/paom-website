@@ -20,7 +20,7 @@ export async function Header() {
             <small>PAs in Obesity Medicine</small>
           </span>
         </Link>
-        <NavLinks signedIn={!!user} isAdmin={user?.role === "ADMIN"} />
+        <NavLinks signedIn={!!user} />
       </div>
     </header>
   );

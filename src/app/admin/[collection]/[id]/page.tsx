@@ -46,7 +46,7 @@ export default async function EditItem({ params, searchParams }: { params: { col
                   {imageId && (
                     <div className="formrow">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/media/${imageId}`} alt={String(item.imageAlt ?? "")} style={{ width: 200, borderRadius: 8 }} />
+                      <img src={`/media/${imageId}`} alt={String(item.imageAlt ?? item.name ?? "")} style={{ width: 200, borderRadius: 8 }} />
                       <label className="inline" htmlFor={`${id}-remove`}><input type="checkbox" id={`${id}-remove`} name={`${f.name}_remove`} /> Remove this image</label>
                     </div>
                   )}

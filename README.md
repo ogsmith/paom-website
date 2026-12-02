@@ -22,6 +22,12 @@ The website for PAOM (PAs in Obesity Medicine). It includes a public site, an Ed
 
 **Stack:** Next.js 14 (App Router, server actions), PostgreSQL with Prisma, Stripe Checkout and subscriptions, Google sign-in (OAuth 2.0 with PKCE), email and password sign-in with bcrypt, signed httpOnly session cookies, Resend for email, and Vercel Cron for renewal reminders.
 
+## Editing the site
+
+In the admin, **Pages and settings** lists every page (Home, About, Board of Directors, Membership, Education Hub, Events, Conference, Contact and the footer). Each page's headings, paragraphs and bullet lists can be edited there. Clearing a box brings back the original text. In paragraphs, a blank line starts a new paragraph and `[link text](https://example.com)` makes a link. The defaults live in `src/lib/pagetext.ts`; add a field there to make more text editable.
+
+**Board of Directors** in the admin adds, orders and removes board members, with a photo, credentials, role and bio. They show on `/board`.
+
 ## Membership logic
 
 - New members pay through Stripe Checkout. With auto-renew on, they get a yearly Stripe subscription. With it off, they make a one-time payment. Either way, membership runs 12 months.

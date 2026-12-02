@@ -26,7 +26,7 @@ export default async function CollectionList({ params, searchParams }: { params:
           <tbody>
             {rows.map((r) => (
               <tr key={String(r.id)}>
-                {col.columns.map((c) => <td key={c.name}>{c.name === "title" ? <strong>{cell(r[c.name], c.name)}</strong> : cell(r[c.name], c.name)}</td>)}
+                {col.columns.map((c) => <td key={c.name}>{c.name === col.columns[1]?.name || c.name === "title" ? <strong>{cell(r[c.name], c.name)}</strong> : cell(r[c.name], c.name)}</td>)}
                 <td className="rowact"><Link className="btn small ghost" href={`/admin/${col.key}/${r.id}`}>Edit</Link></td>
               </tr>
             ))}

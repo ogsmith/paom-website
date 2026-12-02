@@ -1,22 +1,23 @@
 import { getSite } from "@/lib/content";
+import { getText } from "@/lib/pagetext";
+import { RichText } from "@/components/RichText";
 import { Hero } from "@/components/ui";
 import { ContactForm } from "./ContactForm";
 
 export const metadata = { title: "Contact" };
 
 export default async function Contact() {
-  const site = await getSite();
+  const [site, t] = await Promise.all([getSite(), getText("contact")]);
   return (
     <>
-      <Hero eyebrow="Contact" title="Get in touch" lede="Questions about membership, webinars, or speaking at a PAOM event? Send us a note." />
+      <Hero eyebrow={t("eyebrow")} title={t("heroTitle")} lede={t("heroText")} />
       <section>
         <div className="wrap split">
           <ContactForm />
           <div className="prose">
-            <h2>Other ways to reach us</h2>
+            <h2>{t("otherTitle")}</h2>
             <p>Email: <strong>{site.contactEmail}</strong></p>
-            <p>Join the conversation in the <a href="https://www.facebook.com/groups/PAsinObesityMedicine" target="_blank" rel="noopener noreferrer">PAOM Facebook group</a>, where more than 1,000 PAs and students share questions and cases.</p>
-            <p>For conference registration questions, contact Focus Med through the conference website.</p>
+            <RichText text={t("otherText")} />
           </div>
         </div>
       </section>

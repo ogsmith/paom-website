@@ -1,3 +1,4 @@
+import { RichText } from "./RichText";
 import Link from "next/link";
 import type { Event, Post, Recording, Resource } from "@prisma/client";
 import { longDate, monthDay, shortDate } from "@/lib/format";
@@ -8,7 +9,7 @@ export function Hero({ eyebrow, title, lede, children }: { eyebrow: string; titl
       <div className="wrap stack">
         <div className="eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
-        {lede && <p className="lede">{lede}</p>}
+        {lede && <RichText text={lede} className="lede" />}
         {children}
       </div>
     </section>
