@@ -42,16 +42,6 @@ export default async function Home() {
 
       <section>
         <div className="wrap">
-          <div className="reach">
-            <div><b>1,000+</b><span>PAs and students in the PAOM community group</span></div>
-            <div><b>190</b><span>attendees at our first annual conference</span></div>
-            <div><b>{dues}</b><span>a year for full membership</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ paddingTop: 0 }}>
-        <div className="wrap">
           <SectionHead eyebrow="What members get" title="Everything in one place, built for working clinicians" />
           <div className="grid3">
             <div className="card"><span className="chip lock" style={{ alignSelf: "flex-start" }}>Members</span><h3>Live webinars</h3><p>Evening sessions on medications, nutrition, lifestyle treatment, and running an obesity practice. Join links are posted in the member area.</p><div className="foot"><Link href="/education">View the schedule</Link></div></div>
