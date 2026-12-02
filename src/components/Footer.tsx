@@ -19,9 +19,9 @@ export async function Footer() {
             <li><Link href="/about">About PAOM</Link></li>
             <li><Link href="/board">Board of Directors</Link></li>
             <li><Link href="/news">News</Link></li>
+            <li><Link href="/obesity-resources">Obesity Resources</Link></li>
             <li><Link href="/membership">Membership</Link></li>
-            <li><Link href="/education">Education Hub</Link></li>
-            <li><Link href="/events">Events</Link></li>
+            <li><Link href="/education">Events &amp; Education</Link></li>
             <li><Link href="/contact">Contact</Link></li>
           </ul>
         </div>

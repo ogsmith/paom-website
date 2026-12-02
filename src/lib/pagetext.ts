@@ -24,6 +24,9 @@ export const PAGES: PageDef[] = [
     id: "home", label: "Home page", path: "/",
     fields: [
       ...hero("PAs in Obesity Medicine", "The professional home for PAs in obesity medicine.", "Live and recorded webinars, CME, clinic resources, and a national community of PAs who treat obesity."),
+      { key: "careEyebrow", label: "Photo section: small label", type: "line", default: "Who we are" },
+      { key: "careTitle", label: "Photo section: heading", type: "line", default: "PAs helping PAs care for patients with obesity" },
+      { key: "careText", label: "Photo section: text", type: "text", default: "PAOM connects physician assistants and associates who treat obesity with the education, tools and colleagues to deliver compassionate, evidence-based care." },
       { key: "membersEyebrow", label: "Benefits: small label", type: "line", default: "What members get" },
       { key: "membersTitle", label: "Benefits: heading", type: "line", default: "Everything in one place, built for working clinicians" },
       { key: "card1Title", label: "Benefit 1: title", type: "line", default: "Live webinars" },
@@ -67,6 +70,14 @@ export const PAGES: PageDef[] = [
     ],
   },
   {
+    id: "obesity", label: "Obesity Resources", path: "/obesity-resources",
+    fields: [
+      ...hero("Obesity Resources", "Obesity resources", "Trusted organizations, guidelines and patient resources for clinicians who treat obesity."),
+      { key: "note", label: "Note under the links", type: "text", default: "Know a resource other PAs should see? [Send it to us](/contact)." },
+      { key: "empty", label: "Shown when there are no links yet", type: "text", default: "Resources will be listed here soon." },
+    ],
+  },
+  {
     id: "membership", label: "Membership", path: "/membership",
     fields: [
       ...hero("Membership", "Join PAOM", "One membership, one price. It covers every live webinar, the recorded webinar library, and member resources for 12 months."),
@@ -84,22 +95,15 @@ export const PAGES: PageDef[] = [
     ],
   },
   {
-    id: "education", label: "Education Hub", path: "/education",
+    id: "education", label: "Events & Education", path: "/education",
     fields: [
-      ...hero("Education Hub", "Learn live. Catch up on demand.", "PAOM webinars, recordings, CE, and clinic resources for PAs in obesity medicine, all in one place."),
+      ...hero("Events & Education", "Learn live. Catch up on demand.", "Live webinars, the recording library, CE, and clinic resources for PAs in obesity medicine, all in one place. Members get the join links."),
       { key: "liveTitle", label: "Upcoming webinars: heading", type: "line", default: "Upcoming webinars" },
       { key: "liveHint", label: "Upcoming webinars: note", type: "line", default: "Members get join links. Recordings are added to the archive afterward." },
       { key: "recTitle", label: "Recordings: heading", type: "line", default: "Recorded webinars" },
       { key: "resTitle", label: "Resources: heading", type: "line", default: "CE and clinic resources" },
       { key: "resHint", label: "Resources: note", type: "line", default: "Public links are open to everyone. Items marked Members need a sign-in." },
       { key: "newsTitle", label: "News: heading", type: "line", default: "Posts and announcements" },
-    ],
-  },
-  {
-    id: "events", label: "Events", path: "/events",
-    fields: [
-      ...hero("Events", "Live webinars and events", "Members find join links here and in the member area. Recordings go into the Education Hub afterward."),
-      { key: "listTitle", label: "List heading", type: "line", default: "Upcoming live webinars" },
       { key: "confTitle", label: "Conference box: heading", type: "line", default: "PAOM Annual Conference" },
       { key: "confText", label: "Conference box: text", type: "text", default: "Registration and the full program are on the conference website." },
     ],

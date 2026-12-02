@@ -5,13 +5,15 @@ import { longDate, monthDay, shortDate } from "@/lib/format";
 
 export function Hero({ eyebrow, title, lede, children }: { eyebrow: string; title: string; lede?: string; children?: React.ReactNode }) {
   return (
-    <section className="band">
-      <div className="wrap stack">
-        <div className="eyebrow">{eyebrow}</div>
+    <section className="band page-hero">
+      <div className="blob b1" aria-hidden="true" /><div className="blob b2" aria-hidden="true" />
+      <div className="wrap stack hero-copy">
+        <div className="eyebrow pill-eyebrow">{eyebrow}</div>
         <h1>{title}</h1>
         {lede && <RichText text={lede} className="lede" />}
         {children}
       </div>
+      <svg className="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30c240 30 480 30 720 9S1200-6 1440 22v38H0z" /></svg>
     </section>
   );
 }

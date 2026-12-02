@@ -180,6 +180,9 @@ model SiteContent {
   facebookUrl   String?
   instagramUrl  String?
   linkedinUrl   String?
+  heroImageId   String?  // home page photo (for example the board), editable in Settings
+  heroImage     Image?   @relation(fields: [heroImageId], references: [id], onDelete: SetNull)
+  heroImageAlt  String?
   updatedAt     DateTime @updatedAt
 }
 
@@ -202,6 +205,7 @@ model Image {
   createdAt DateTime @default(now())
   posts     Post[]
   board     BoardMember[]
+  siteHero  SiteContent[]
 }
 
 /// Board of directors, shown on /board in sortOrder.
@@ -223,4 +227,16 @@ model PageText {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+/// Links on the public Obesity Resources page, grouped under headings and ordered by sortOrder.
+model ObesityLink {
+  id          String   @id @default(cuid())
+  title       String
+  url         String
+  group       String
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

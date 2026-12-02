@@ -21,7 +21,13 @@ export default async function Overview() {
   ]);
   return (
     <>
-      <SectionHead title="Overview" action={unread ? <Link className="btn small ghost" href="/admin/messages">{unread} new message{unread > 1 ? "s" : ""}</Link> : undefined} />
+      <SectionHead title="Overview" action={
+        <div className="formrow">
+          {unread ? <Link className="btn small ghost" href="/admin/messages">{unread} new message{unread > 1 ? "s" : ""}</Link> : null}
+          <Link className="btn small ghost" href="/admin/events/new">Add a live event</Link>
+          <Link className="btn small" href="/admin/posts/new">Add a news post</Link>
+        </div>
+      } />
       <div className="kpis">
         <div><span>Current members</span><b>{active}</b></div>
         <div><span>Renewing in 30 days</span><b>{renewing}</b></div>
