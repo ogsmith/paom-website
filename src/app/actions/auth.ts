@@ -12,14 +12,15 @@ export type FormState = { ok?: string; err?: string };
 const safeNext = (n: unknown) => (typeof n === "string" && n.startsWith("/") && !n.startsWith("//") ? n : "/members");
 
 export async function login(_: FormState, fd: FormData): Promise<FormState> {
-  const email = String(fd.get("email") ?? "").trim().toLowerCase();
+  // One field takes either an email address or a username (such as the shared admin login).
+  const id = String(fd.get("email") ?? "").trim().toLowerCase();
   const password = String(fd.get("password") ?? "");
-  const user = email ? await db.user.findUnique({ where: { email } }) : null;
+  const user = !id ? null : id.includes("@") ? await db.user.findUnique({ where: { email: id } }) : await db.user.findUnique({ where: { username: id } });
   const ok = await verifyPassword(password, user?.passwordHash);
   if (!user || !ok) {
     await new Promise((r) => setTimeout(r, 400));
     if (user && !user.passwordHash) return { err: "Your account doesn't have a password yet. Use “Set or reset your password” below." };
-    return { err: "That email and password don't match. Try again or reset your password." };
+    return { err: "That username or email and password don't match. Try again or reset your password." };
   }
   await createSession(user.id);
   await logActivity(user.id, "signin", "Signed in");

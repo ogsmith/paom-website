@@ -24,20 +24,31 @@ async function main() {
     },
   });
 
-  const email = process.env.SEED_ADMIN_EMAIL?.toLowerCase();
-  const pw = process.env.SEED_ADMIN_PASSWORD;
-  if (email && pw && pw.length < 12) {
+  // The admin login. SEED_ADMIN_PASSWORD is the source of truth: each build sets the admin's
+  // password to it, so changing it in Vercel and redeploying changes the admin password.
+  const username = (process.env.SEED_ADMIN_USERNAME?.trim() || "paom_admin").toLowerCase();
+  const email = (process.env.SEED_ADMIN_EMAIL?.trim() || "admin@paom.org").toLowerCase();
+  const pw = process.env.SEED_ADMIN_PASSWORD?.trim();
+  if (!pw) {
+    console.log("SEED_ADMIN_PASSWORD not set: skipped admin account.");
+  } else if (pw.length < 12) {
     // Warn instead of failing: this seed also runs on every Vercel build.
     console.warn("SEED_ADMIN_PASSWORD is shorter than 12 characters: skipped admin account.");
-  } else if (email && pw) {
-    await db.user.upsert({
-      where: { email },
-      update: { role: "ADMIN" },
-      create: { email, name: process.env.SEED_ADMIN_NAME ?? "PAOM Admin", role: "ADMIN", passwordHash: await bcrypt.hash(pw, 12) },
-    });
-    console.log(`Admin account ready: ${email}`);
   } else {
-    console.log("SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD not set: skipped admin account.");
+    const existing = (await db.user.findUnique({ where: { username } })) ?? (await db.user.findUnique({ where: { email } }));
+    if (existing) {
+      const same = !!existing.passwordHash && (await bcrypt.compare(pw, existing.passwordHash));
+      await db.user.update({
+        where: { id: existing.id },
+        data: { role: "ADMIN", username, ...(same ? {} : { passwordHash: await bcrypt.hash(pw, 12) }) },
+      });
+      console.log(`Admin account ready: ${username}${same ? "" : " (password updated from SEED_ADMIN_PASSWORD)"}`);
+    } else {
+      await db.user.create({
+        data: { email, username, name: process.env.SEED_ADMIN_NAME?.trim() || "PAOM Admin", role: "ADMIN", passwordHash: await bcrypt.hash(pw, 12) },
+      });
+      console.log(`Admin account created: ${username}`);
+    }
   }
 
   if ((await db.event.count()) === 0) {

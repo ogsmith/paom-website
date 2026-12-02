@@ -14,7 +14,7 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <form className="panel" action={action}>
       {next && <input type="hidden" name="next" value={next} />}
-      <label htmlFor="l-email">Email<input id="l-email" name="email" type="email" required autoComplete="username" /></label>
+      <label htmlFor="l-email">Email or username<input id="l-email" name="email" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false} /></label>
       <label htmlFor="l-pass">Password<input id="l-pass" name="password" type="password" required autoComplete="current-password" /></label>
       <Flash err={s.err} />
       <Submit label="Sign in" busy="Signing in…" />

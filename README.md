@@ -64,7 +64,7 @@ Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images 
    - Set `RESEND_API_KEY` and `EMAIL_FROM` (for example `PAOM <news@paom.org>`).
    - Until then, emails are written to the server log instead of sent.
 7. **Cron.** Set `CRON_SECRET`. Vercel Cron calls the reminders job daily (see `vercel.json`).
-8. **First admin.** Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12 or more characters), in Vercel and redeploy. Every Vercel build runs the seed, which only adds what's missing and never resets a password, so nobody needs to run it by hand against Neon. This also loads starter content from the current MyPA Network site. Admins can promote other members under Members.
+8. **Admin login.** Set `SEED_ADMIN_PASSWORD` (12 or more characters) in Vercel and redeploy, then sign in with username `paom_admin` (change it with `SEED_ADMIN_USERNAME`). `SEED_ADMIN_EMAIL` is the admin's contact email. Every Vercel build runs the seed, which sets the admin password to `SEED_ADMIN_PASSWORD`, so to change the admin password, change that variable and redeploy. The seed otherwise only adds what's missing, so nobody needs to run it by hand against Neon. This also loads starter content from the current MyPA Network site. Admins can promote other members under Members.
 9. **Import current members.** Export them from the MyPA Network as CSV with columns `name,email,expires`, then run `npm run import:members -- members.csv`. Imported members sign in with Google or with "Set or reset your password".
 10. **Domain.** Point paom.org (or the chosen domain) at Vercel and update `APP_URL`.
 
