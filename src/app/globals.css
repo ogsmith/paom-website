@@ -282,8 +282,9 @@ input[type=file]{padding:.55rem;background:var(--surface-2)}
 .social.labeled svg{width:20px;height:20px;color:var(--sky,#2eabe1)}
 
 /* News page */
-.newssearch{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
-.newssearch input{flex:1 1 240px;min-width:0}
+.newssearch{display:flex;flex-direction:row;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.newssearch input{flex:1 1 240px;width:auto;min-width:0}
+.newssearch>.btn{align-self:center}
 .newslist{display:flex;flex-direction:column}
 .newsitem{display:grid;grid-template-columns:1fr;gap:1.2rem;padding:1.4rem 0;border-top:1px solid var(--line)}
 .newsitem:last-child{border-bottom:1px solid var(--line)}

@@ -19,6 +19,7 @@ export function VideoUpload({ name, current, enabled, hint }: { name: string; cu
       <div className="stack" style={{ gridColumn: "1/-1", gap: ".3rem" }}>
         <strong>Video file</strong>
         <p className="hint">Video upload isn&apos;t switched on yet: a Vercel Blob store needs to be connected to this project. Until then, use the Recording link box.</p>
+        <input type="hidden" name={name} value={current ?? ""} />
       </div>
     );
 
