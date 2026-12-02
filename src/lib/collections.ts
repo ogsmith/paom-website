@@ -9,8 +9,8 @@ export type Field = {
 };
 
 export type Collection = {
-  key: "posts" | "events" | "recordings" | "resources" | "board";
-  model: "post" | "event" | "recording" | "resource" | "boardMember";
+  key: "posts" | "events" | "recordings" | "resources" | "board" | "links";
+  model: "post" | "event" | "recording" | "resource" | "boardMember" | "obesityLink";
   title: string;
   singular: string;
   hint: string;
@@ -20,8 +20,21 @@ export type Collection = {
 };
 
 export const COLLECTIONS: Record<string, Collection> = {
+  links: {
+    key: "links", model: "obesityLink", title: "Obesity resources", singular: "link",
+    hint: "Links on the public Obesity Resources page. Links with the same group heading are shown together; lower sort numbers show first.",
+    columns: [{ name: "group", label: "Group" }, { name: "title", label: "Title" }, { name: "sortOrder", label: "Order" }],
+    orderBy: { group: "asc" },
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, wide: true },
+      { name: "url", label: "Link", type: "url", required: true, wide: true, hint: "The full web address, starting with https://" },
+      { name: "group", label: "Group heading", type: "text", required: true, hint: "For example Professional organizations, For patients, Guidelines" },
+      { name: "sortOrder", label: "Sort order", type: "number", hint: "Lower numbers show first in their group." },
+      { name: "description", label: "Short description", type: "textarea", wide: true, hint: "Optional. One or two sentences." },
+    ],
+  },
   posts: {
-    key: "posts", model: "post", title: "Posts", singular: "post",
+    key: "posts", model: "post", title: "News posts", singular: "news post",
     hint: "News and announcements on the News page, the home page and the Education Hub. Pinned posts stay at the top of the News page. Published posts are emailed to members automatically unless you untick the email box.",
     columns: [{ name: "publishedAt", label: "Date" }, { name: "title", label: "Title" }, { name: "status", label: "Status" }, { name: "pinned", label: "Pinned" }],
     orderBy: { publishedAt: "desc" },

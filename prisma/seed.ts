@@ -20,7 +20,7 @@ async function main() {
       aboutMission:
         "The vision and mission of PAOM is to represent PAs practicing or interested in obesity medicine, so as to maximize the benefit of their services to the public, ensure their professional growth, personal excellence, and recognition, and support their efforts to improve the quality, accessibility, and cost-effectiveness of patient-centered health care for patients with obesity.",
       duesCents: 5000,
-      contactEmail: process.env.SEED_ADMIN_EMAIL ?? "info@paom.org",
+      contactEmail: "pasinobesitymedicine@gmail.com",
     },
   });
 

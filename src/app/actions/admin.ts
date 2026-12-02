@@ -19,7 +19,7 @@ const model = (name: string) => (db as any)[name];
 
 /** Remove an uploaded image once nothing points at it any more. */
 async function deleteUnusedImage(id: string) {
-  await db.image.deleteMany({ where: { id, posts: { none: {} }, board: { none: {} } } });
+  await db.image.deleteMany({ where: { id, posts: { none: {} }, board: { none: {} }, siteHero: { none: {} } } });
 }
 
 export async function saveItem(fd: FormData) {
@@ -135,6 +135,30 @@ export async function saveSite(fd: FormData) {
   });
   revalidatePath("/", "layout");
   redirect("/admin/content?saved=1");
+}
+
+/** Home page photo (shown behind the home page headline and at the top of the Board page). */
+export async function saveHeroPhoto(fd: FormData) {
+  const admin = await requireAdmin();
+  const back = (q: string) => redirect(`/admin/content?${q}#photo`);
+  const current = await db.siteContent.findUnique({ where: { id: 1 }, select: { heroImageId: true } });
+  const file = fd.get("photo");
+  const alt = String(fd.get("alt") ?? "").trim().slice(0, 300) || null;
+  let imageId = current?.heroImageId ?? null;
+  if (file instanceof File && file.size > 0) {
+    const up = await saveUpload(file);
+    if (up.err) back(`err=${encodeURIComponent(up.err)}`);
+    imageId = up.id!;
+  } else if (fd.get("remove") === "on") imageId = null;
+  await db.siteContent.upsert({
+    where: { id: 1 },
+    create: { id: 1, ...DEFAULT_SITE, heroImageId: imageId, heroImageAlt: alt },
+    update: { heroImageId: imageId, heroImageAlt: alt },
+  });
+  if (current?.heroImageId && current.heroImageId !== imageId) await deleteUnusedImage(current.heroImageId);
+  await logActivity(admin.id, "admin", imageId ? "Updated the home page photo" : "Removed the home page photo");
+  revalidatePath("/", "layout");
+  back("photo=1");
 }
 
 /** Save one page's text. A blank field, or one matching the default, goes back to the default text. */

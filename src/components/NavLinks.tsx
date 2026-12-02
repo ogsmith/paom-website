@@ -7,10 +7,9 @@ const LINKS = [
   ["/about", "About"],
   ["/board", "Board"],
   ["/news", "News"],
+  ["/obesity-resources", "Obesity Resources"],
   ["/membership", "Membership"],
-  ["/education", "Education"],
-  ["/events", "Events"],
-  ["/conference", "Conference"],
+  ["/education", "Events & Education"],
   ["/contact", "Contact"],
 ] as const;
 

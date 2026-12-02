@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getText } from "@/lib/pagetext";
+import { getCurrentUser } from "@/lib/session";
 import { newsPage } from "@/lib/queries";
 import { shortDate } from "@/lib/format";
 import { Hero } from "@/components/ui";
@@ -12,11 +13,13 @@ const excerpt = (s: string) => (s.length > 260 ? s.slice(0, 257).trimEnd() + "â€
 export default async function News({ searchParams }: { searchParams: { q?: string; page?: string } }) {
   const q = (searchParams.q ?? "").trim().slice(0, 100);
   const page = Math.max(1, parseInt(searchParams.page ?? "1", 10) || 1);
-  const [t, { posts, total, pages }] = await Promise.all([getText("news"), newsPage(q, page)]);
+  const [t, { posts, total, pages }, user] = await Promise.all([getText("news"), newsPage(q, page), getCurrentUser()]);
   const href = (n: number) => `/news?${new URLSearchParams({ ...(q ? { q } : {}), ...(n > 1 ? { page: String(n) } : {}) })}`;
   return (
     <>
-      <Hero eyebrow={t("eyebrow")} title={t("heroTitle")} lede={t("heroText")} />
+      <Hero eyebrow={t("eyebrow")} title={t("heroTitle")} lede={t("heroText")}>
+        {user?.role === "ADMIN" && <div className="actions" style={{ marginTop: ".4rem" }}><Link className="btn sun" href="/admin/posts/new">Add a news post</Link></div>}
+      </Hero>
       <section>
         <div className="wrap">
           <form className="newssearch" action="/news" role="search">

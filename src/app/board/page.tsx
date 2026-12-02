@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { getSite } from "@/lib/content";
 import { getText } from "@/lib/pagetext";
 import { Hero } from "@/components/ui";
 import { RichText } from "@/components/RichText";
@@ -8,10 +9,16 @@ export const metadata = { title: "Board of Directors" };
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
 export default async function Board() {
-  const [t, board] = await Promise.all([getText("board"), db.boardMember.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })]);
+  const [t, site, board] = await Promise.all([getText("board"), getSite(), db.boardMember.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] })]);
   return (
     <>
       <Hero eyebrow={t("eyebrow")} title={t("heroTitle")} lede={t("heroText")} />
+      {site.heroImageId && (
+        <div className="wrap">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="group-photo" src={`/media/${site.heroImageId}`} alt={site.heroImageAlt ?? "The PAOM Board of Directors"} />
+        </div>
+      )}
       <section>
         <div className="wrap">
           {board.length ? (

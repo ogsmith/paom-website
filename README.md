@@ -30,6 +30,12 @@ Settings, on the same admin page, holds dues, the contact email, the conference 
 
 **News** (`/news`) lists published posts, pinned posts first and then newest first, 10 per page, with a search box that matches titles, post text and the "Posted by" name. Pin a post or set "Posted by" in the admin's post editor.
 
+**Home page photo** (Pages and settings) is a wide photo, such as the board together, shown at the top of the home page and on the Board page. Without one, the home page shows the upcoming webinars card there instead.
+
+**Obesity resources** in the admin manages the links on `/obesity-resources`, grouped by their "Group heading". **Events & Education** (`/education`) combines live webinars, recordings, resources, the conference box and news; `/events` redirects there.
+
+Design: colors come from the logo (navy, sky, accent blue) plus teal from PAOM's webinar flyers and a sunny yellow for Join buttons. Hero backgrounds use the produce line art in `public/art`. Photos live in `public/photos`. Scroll and hover animations are CSS, switched off for visitors who ask for reduced motion.
+
 **Board of Directors** in the admin adds, orders and removes board members, with a photo, credentials, role and bio. They show on `/board`.
 
 ## Membership logic

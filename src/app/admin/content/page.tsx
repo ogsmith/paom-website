@@ -3,9 +3,9 @@ import { getSite } from "@/lib/content";
 import { PAGES } from "@/lib/pagetext";
 import { db } from "@/lib/db";
 import { Flash, SectionHead } from "@/components/ui";
-import { saveSite } from "@/app/actions/admin";
+import { saveHeroPhoto, saveSite } from "@/app/actions/admin";
 
-export default async function Content({ searchParams }: { searchParams: { saved?: string; err?: string } }) {
+export default async function Content({ searchParams }: { searchParams: { saved?: string; err?: string; photo?: string } }) {
   const [s, edited] = await Promise.all([getSite(), db.pageText.findMany({ select: { key: true } })]);
   const count = (id: string) => edited.filter((r) => r.key.startsWith(`${id}.`)).length;
   return (
@@ -27,8 +27,29 @@ export default async function Content({ searchParams }: { searchParams: { saved?
         </table>
       </div>
       <p className="hint" style={{ marginTop: ".6rem" }}>
-        Board members, posts, events, recordings and resources have their own sections in the menu: <Link href="/admin/board">Board of Directors</Link>, <Link href="/admin/posts">Posts</Link>, <Link href="/admin/events">Live events</Link>, <Link href="/admin/recordings">Recorded webinars</Link>, <Link href="/admin/resources">Resources</Link>.
+        Board members, posts, events, recordings and resources have their own sections in the menu: <Link href="/admin/board">Board of Directors</Link>, <Link href="/admin/posts">News posts</Link>, <Link href="/admin/links">Obesity resources</Link>, <Link href="/admin/events">Live events</Link>, <Link href="/admin/recordings">Recorded webinars</Link>, <Link href="/admin/resources">Resources</Link>.
       </p>
+
+      <div style={{ marginTop: "2.2rem" }} id="photo">
+        <SectionHead title="Home page photo" hint="A wide photo, such as the board together, shown behind the headline at the top of the home page and on the Board page. Landscape works best, at least 1600 pixels wide." />
+      </div>
+      <form className="panel" action={saveHeroPhoto}>
+        <div className="formrow" style={{ alignItems: "flex-start", gap: "1.2rem" }}>
+          {s.heroImageId ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/media/${s.heroImageId}`} alt={s.heroImageAlt ?? ""} style={{ width: 280, maxWidth: "100%", aspectRatio: "16/9", objectFit: "cover", borderRadius: 10 }} />
+          ) : (
+            <div className="hero-ph" aria-hidden="true">No photo yet</div>
+          )}
+          <div className="stack" style={{ flex: "1 1 260px", gap: ".8rem" }}>
+            <label htmlFor="hp-photo">{s.heroImageId ? "Replace photo" : "Upload photo"}<input id="hp-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" /><span className="hint">JPG, PNG or WebP, up to 4 MB.</span></label>
+            <label htmlFor="hp-alt">Photo description<input id="hp-alt" name="alt" defaultValue={s.heroImageAlt ?? ""} placeholder="For example: The 2026–2027 PAOM Board of Directors" /><span className="hint">One sentence for screen readers.</span></label>
+            {s.heroImageId && <label className="inline" htmlFor="hp-remove"><input type="checkbox" id="hp-remove" name="remove" /> Remove the photo</label>}
+          </div>
+        </div>
+        <Flash ok={searchParams.photo ? "Photo saved. It's on the home page now." : null} />
+        <div className="actions" style={{ marginTop: 0 }}><button className="btn" type="submit">Save photo</button></div>
+      </form>
 
       <div style={{ marginTop: "2.2rem" }}>
         <SectionHead title="Settings" hint="Dues, contact email, the conference link and social media links." />

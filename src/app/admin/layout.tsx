@@ -25,8 +25,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <section>
         <div className="wrap member-shell">
           <SideNav label="Admin" links={[
-            ["/admin", "Overview"], ["/admin/members", "Members"], ["/admin/activity", "Activity"], ["/admin/posts", "Posts"],
-            ["/admin/events", "Live events"], ["/admin/recordings", "Recorded webinars"], ["/admin/resources", "Resources"],
+            ["/admin", "Overview"], ["/admin/members", "Members"], ["/admin/activity", "Activity"], ["/admin/posts", "News posts"],
+            ["/admin/events", "Live events"], ["/admin/recordings", "Recorded webinars"], ["/admin/resources", "Member resources"], ["/admin/links", "Obesity resources"],
             ["/admin/board", "Board of Directors"], ["/admin/content", "Pages and settings"], ["/admin/messages", "Messages"],
           ]} />
           <div style={{ minWidth: 0 }}>{children}</div>
