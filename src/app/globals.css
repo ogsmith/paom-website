@@ -258,3 +258,6 @@ form.formrow{flex-direction:row}
 form>.btn,form>button{align-self:flex-start}
 label.toggle{justify-content:flex-start}
 .formrow input,.formrow select{width:auto}
+.post-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:.4rem}
+.post-hero{display:block;width:100%;max-height:480px;object-fit:cover;border-radius:var(--r)}
+input[type=file]{padding:.55rem;background:var(--surface-2)}

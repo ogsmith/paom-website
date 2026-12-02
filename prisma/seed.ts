@@ -40,7 +40,7 @@ async function main() {
 
   if ((await db.event.count()) === 0) {
     await db.event.create({
-      data: { title: "CKD, Obesity and GLP-1 Therapy: Navigating the Nutrition Intersection", startsAt: day("2026-12-02"), topic: "Nutrition", joinUrl: `${OLD}/page/1728-dec-2-2026-ckd-obesity-and-glp1-therapy-navigating-the-nutrition-intersection` },
+      data: { title: "CKD, Obesity and GLP-1 Therapy: Navigating the Nutrition Intersection", startsAt: day("2026-12-02"), topic: "Nutrition", emailMembers: false, joinUrl: `${OLD}/page/1728-dec-2-2026-ckd-obesity-and-glp1-therapy-navigating-the-nutrition-intersection` },
     });
   }
 
@@ -67,9 +67,9 @@ async function main() {
   if ((await db.post.count()) === 0) {
     await db.post.createMany({
       data: [
-        { slug: "dec-2-webinar-ckd-obesity-glp1", title: "Dec 2 webinar: CKD, Obesity and GLP-1 Therapy", status: "PUBLISHED", publishedAt: day("2026-11-15"), body: "Join us on December 2 for a webinar on navigating the nutrition intersection of chronic kidney disease, obesity, and GLP-1 therapy." },
-        { slug: "free-cme-culinary-medicine", title: "Free CME webinar: Culinary Medicine in Patient Care", status: "PUBLISHED", publishedAt: day("2026-08-26"), body: "Our webinar on breaking down barriers to culinary medicine is in the recorded webinar library. It was offered for 2 AMA PRA Category 1 credits, pending accreditation at airing." },
-        { slug: "paom-new-website", title: "PAOM has a new home", status: "DRAFT", body: "PAOM now has its own website, so it's easier to find us, join, and get to webinars and resources. Current members: use “Set or reset your password” with the email you used on the MyPA Network to sign in." },
+        { slug: "dec-2-webinar-ckd-obesity-glp1", title: "Dec 2 webinar: CKD, Obesity and GLP-1 Therapy", status: "PUBLISHED", emailMembers: false, publishedAt: day("2026-11-15"), body: "Join us on December 2 for a webinar on navigating the nutrition intersection of chronic kidney disease, obesity, and GLP-1 therapy." },
+        { slug: "free-cme-culinary-medicine", title: "Free CME webinar: Culinary Medicine in Patient Care", status: "PUBLISHED", emailMembers: false, publishedAt: day("2026-08-26"), body: "Our webinar on breaking down barriers to culinary medicine is in the recorded webinar library. It was offered for 2 AMA PRA Category 1 credits, pending accreditation at airing." },
+        { slug: "paom-new-website", title: "PAOM has a new home", status: "DRAFT", emailMembers: true, body: "PAOM now has its own website, so it's easier to find us, join, and get to webinars and resources. Current members: use “Set or reset your password” with the email you used on the MyPA Network to sign in." },
       ],
     });
   }

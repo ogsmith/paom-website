@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { appUrl, sendEmail } from "@/lib/email";
 import { logActivity } from "@/lib/activity";
 import { longDate, money } from "@/lib/format";
+import { sendDueAnnouncements } from "@/lib/announce";
 
 /**
  * Daily job (Vercel Cron, see vercel.json). Sends renewal reminders 30 and 7 days
@@ -61,5 +62,6 @@ export async function GET(req: Request) {
     await logActivity(m.userId, "renew", "Membership lapsed");
   }
 
-  return NextResponse.json({ ok: true, reminders: sent.length, lapsed: expired.length });
+  const announcements = await sendDueAnnouncements();
+  return NextResponse.json({ ok: true, reminders: sent.length, lapsed: expired.length, announcements });
 }

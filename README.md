@@ -29,6 +29,17 @@ The website for PAOM (PAs in Obesity Medicine). It includes a public site, an Ed
 - A daily cron job (`/api/cron/reminders`) emails reminders 30 and 7 days before expiry and a notice after a membership lapses. It sends each email once per expiry date.
 - Members keep access through their paid-through date even if they turn off auto-renew.
 
+## Member emails (Resend)
+
+- **Automatic announcements.** When an admin publishes a post, or adds an upcoming event, every current member with announcements turned on gets an email. Each post and event is emailed once, and resaving it doesn't send it again. A post with a future publish date goes out with the daily cron once that date arrives. Admins can untick "Email members" for anything that shouldn't go out, or use "Email members again" to resend.
+- **Renewal emails.** Reminders go out 30 and 7 days before expiry, plus a lapse notice afterwards.
+- **Transactional emails.** Welcome and receipt emails, password links, and contact form messages.
+- Emails are sent through Resend's batch API in groups of 100, one message per member, with a List-Unsubscribe header pointing at the member's email settings.
+
+## Post images
+
+Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images are stored in Postgres and served from `/media/[id]` with long-term caching, so they need no separate file-storage account. They appear on post cards, on the post page, and in the announcement email.
+
 ## Setup checklist
 
 1. **Database.** Create a Postgres database. Neon (neon.tech, free tier) or Vercel's Storage tab with Neon both work. Copy the connection string into `DATABASE_URL`. `npm run build` runs `prisma migrate deploy`, which creates and updates the tables.
@@ -44,7 +55,10 @@ The website for PAOM (PAs in Obesity Medicine). It includes a public site, an Ed
    - Add a webhook endpoint at `https://<your-domain>/api/stripe/webhook` with the events `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
    - Set `STRIPE_WEBHOOK_SECRET`.
    - Turn on the Customer Portal (Settings, then Billing, then Customer portal) so members can update their card.
-6. **Email.** Create a Resend account, verify the domain, and set `RESEND_API_KEY` and `EMAIL_FROM`. Until then, emails are written to the server log instead of sent.
+6. **Email.**
+   - Create a Resend account (resend.com) and add the sending domain, such as paom.org. Add the DNS records Resend shows you (SPF, DKIM) at your domain registrar.
+   - Set `RESEND_API_KEY` and `EMAIL_FROM` (for example `PAOM <news@paom.org>`).
+   - Until then, emails are written to the server log instead of sent.
 7. **Cron.** Set `CRON_SECRET`. Vercel Cron calls the reminders job daily (see `vercel.json`).
 8. **First admin.** Set `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` (12 or more characters), then run `npm run db:seed` once. This also loads starter content from the current MyPA Network site. Admins can promote other members under Members.
 9. **Import current members.** Export them from the MyPA Network as CSV with columns `name,email,expires`, then run `npm run import:members -- members.csv`. Imported members sign in with Google or with "Set or reset your password".

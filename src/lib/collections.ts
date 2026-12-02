@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "date" | "url" | "select" | "checkbox" | "number";
+  type: "text" | "textarea" | "date" | "url" | "select" | "checkbox" | "number" | "image";
   options?: string[];
   required?: boolean;
   wide?: boolean;
@@ -22,7 +22,7 @@ export type Collection = {
 export const COLLECTIONS: Record<string, Collection> = {
   posts: {
     key: "posts", model: "post", title: "Posts", singular: "post",
-    hint: "News and announcements on the home page and the Education Hub. You can also email a post to members.",
+    hint: "News and announcements on the home page and the Education Hub. Published posts are emailed to members automatically unless you untick the email box.",
     columns: [{ name: "publishedAt", label: "Date" }, { name: "title", label: "Title" }, { name: "status", label: "Status" }],
     orderBy: { publishedAt: "desc" },
     fields: [
@@ -30,11 +30,14 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "publishedAt", label: "Publish date", type: "date", required: true },
       { name: "status", label: "Status", type: "select", options: ["DRAFT", "PUBLISHED"] },
       { name: "body", label: "Post text", type: "textarea", required: true, wide: true, hint: "Plain text. Line breaks are kept." },
+      { name: "image", label: "Image", type: "image", wide: true, hint: "JPG, PNG, GIF, or WebP, up to 4 MB. Shown on the post and in the member email." },
+      { name: "imageAlt", label: "Image description", type: "text", wide: true, hint: "One sentence describing the image, for screen readers." },
+      { name: "emailMembers", label: "Email this post to members when it's published", type: "checkbox" },
     ],
   },
   events: {
     key: "events", model: "event", title: "Live events", singular: "event",
-    hint: "Upcoming live webinars. Join links are shown only to signed-in members.",
+    hint: "Upcoming live webinars. Join links are shown only to signed-in members. New events are emailed to members automatically unless you untick the email box.",
     columns: [{ name: "startsAt", label: "Date" }, { name: "title", label: "Title" }, { name: "timeLabel", label: "Time" }],
     orderBy: { startsAt: "desc" },
     fields: [
@@ -44,6 +47,7 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "speaker", label: "Speaker", type: "text" },
       { name: "topic", label: "Topic", type: "text" },
       { name: "joinUrl", label: "Join or registration link", type: "url", wide: true },
+      { name: "emailMembers", label: "Email members about this event when it's saved", type: "checkbox" },
     ],
   },
   recordings: {
