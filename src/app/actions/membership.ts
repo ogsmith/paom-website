@@ -5,7 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getSite } from "@/lib/content";
 import { createSession, getCurrentUser, hashPassword, hasAccess, requireUser, verifyPassword } from "@/lib/session";
-import { stripe, stripeEnabled } from "@/lib/stripe";
+import { portalConfiguration, stripe, stripeEnabled } from "@/lib/stripe";
 import { createAutoRenewSetup, createCheckout } from "@/lib/membership";
 import { logActivity } from "@/lib/activity";
 import { addYear, money } from "@/lib/format";
@@ -113,6 +113,6 @@ export async function openBillingPortal() {
   const user = await getCurrentUser();
   const customer = user?.membership?.stripeCustomerId;
   if (!user || !customer || !stripeEnabled()) redirect("/members/account");
-  const s = await stripe().billingPortal.sessions.create({ customer, return_url: `${appUrl()}/members/account` });
+  const s = await stripe().billingPortal.sessions.create({ customer, configuration: await portalConfiguration(), return_url: `${appUrl()}/members/account` });
   redirect(s.url);
 }

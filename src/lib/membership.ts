@@ -1,10 +1,25 @@
 import "server-only";
 import type Stripe from "stripe";
 import { db } from "./db";
-import { stripe } from "./stripe";
+import { automaticTax, duesPrice, stripe } from "./stripe";
 import { logActivity } from "./activity";
 import { appUrl, sendEmail } from "./email";
 import { addYear, longDate, money } from "./format";
+
+/** Customer fields shared by every Checkout, plus Stripe Tax settings when it's turned on. */
+function customerParams(customerId: string | null | undefined, email: string) {
+  const tax = automaticTax();
+  return {
+    ...(customerId ? { customer: customerId } : { customer_email: email }),
+    ...(tax
+      ? {
+          automatic_tax: { enabled: true },
+          billing_address_collection: "required" as const,
+          ...(customerId ? { customer_update: { address: "auto" as const, name: "auto" as const } } : {}),
+        }
+      : {}),
+  };
+}
 
 /** Start a Stripe Checkout for joining or renewing. Returns the URL to redirect to. */
 export async function createCheckout(opts: { userId: string; email: string; amountCents: number; autoRenew: boolean; kind: "join" | "renew" }) {
@@ -14,22 +29,25 @@ export async function createCheckout(opts: { userId: string; email: string; amou
     metadata: { userId: opts.userId, kind: opts.kind },
     success_url: `${appUrl()}/join/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl()}/${opts.kind === "join" ? "join" : "members/account"}?canceled=1`,
-    ...(m?.stripeCustomerId ? { customer: m.stripeCustomerId } : { customer_email: opts.email }),
+    ...customerParams(m?.stripeCustomerId, opts.email),
+    allow_promotion_codes: true,
   } satisfies Partial<Stripe.Checkout.SessionCreateParams>;
-  const product_data = { name: "PAOM annual membership", description: "12 months of PAOM membership" };
+  const price = await duesPrice(opts.amountCents, opts.autoRenew);
 
   const session = opts.autoRenew
     ? await stripe().checkout.sessions.create({
         ...common,
         mode: "subscription",
-        line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: opts.amountCents, recurring: { interval: "year" }, product_data } }],
+        line_items: [{ quantity: 1, price }],
         subscription_data: { metadata: { userId: opts.userId } },
       })
     : await stripe().checkout.sessions.create({
         ...common,
         mode: "payment",
         customer_creation: m?.stripeCustomerId ? undefined : "always",
-        line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: opts.amountCents, product_data } }],
+        line_items: [{ quantity: 1, price }],
+        // A paid invoice (PDF) members can submit to their employer for reimbursement.
+        invoice_creation: { enabled: true, invoice_data: { description: "PAOM annual membership dues", metadata: { userId: opts.userId } } },
       });
   return session.url!;
 }
@@ -41,8 +59,8 @@ export async function createAutoRenewSetup(opts: { userId: string; email: string
     mode: "subscription",
     client_reference_id: opts.userId,
     metadata: { userId: opts.userId, kind: "autorenew" },
-    ...(m?.stripeCustomerId ? { customer: m.stripeCustomerId } : { customer_email: opts.email }),
-    line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: opts.amountCents, recurring: { interval: "year" }, product_data: { name: "PAOM annual membership" } } }],
+    ...customerParams(m?.stripeCustomerId, opts.email),
+    line_items: [{ quantity: 1, price: await duesPrice(opts.amountCents, true) }],
     subscription_data: { trial_end: Math.floor(opts.expiresAt.getTime() / 1000), metadata: { userId: opts.userId } },
     success_url: `${appUrl()}/join/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${appUrl()}/members/account?canceled=1`,
