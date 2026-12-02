@@ -112,6 +112,11 @@ model Post {
   body        String
   status      PostStatus @default(DRAFT)
   publishedAt DateTime   @default(now())
+  imageId     String?
+  image       Image?     @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  imageAlt    String?
+  emailMembers Boolean   @default(true) // email members automatically when published
+  emailedAt   DateTime?  // set once the announcement email has gone out
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 }
@@ -125,6 +130,8 @@ model Event {
   speaker   String?
   topic     String?
   joinUrl   String?
+  emailMembers Boolean @default(true) // email members automatically when added
+  emailedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -175,4 +182,14 @@ model ContactMessage {
   message   String
   createdAt DateTime @default(now())
   handled   Boolean  @default(false)
+}
+
+/// Uploaded images (post images). Stored in Postgres so no extra file-storage account is needed.
+model Image {
+  id        String   @id @default(cuid())
+  mime      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+  posts     Post[]
 }

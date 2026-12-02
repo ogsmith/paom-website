@@ -9,6 +9,8 @@ import { COLLECTIONS } from "@/lib/collections";
 import { logActivity } from "@/lib/activity";
 import { addYear, longDate, parseDay, slugify } from "@/lib/format";
 import { appUrl, sendEmail } from "@/lib/email";
+import { saveUpload } from "@/lib/images";
+import { announceEvent, announcePost } from "@/lib/announce";
 
 const model = (name: string) => (db as any)[name];
 
@@ -18,8 +20,22 @@ export async function saveItem(fd: FormData) {
   if (!col) redirect("/admin");
   const id = String(fd.get("_id") ?? "");
   const data: Record<string, unknown> = {};
+  let oldImageId: string | null = null;
   for (const f of col.fields) {
     const raw = fd.get(f.name);
+    if (f.type === "image") {
+      const current = id ? await db.post.findUnique({ where: { id }, select: { imageId: true } }) : null;
+      if (raw instanceof File && raw.size > 0) {
+        const up = await saveUpload(raw);
+        if (up.err) redirect(`/admin/${col.key}/${id || "new"}?err=${encodeURIComponent(up.err)}`);
+        data.imageId = up.id;
+        oldImageId = current?.imageId ?? null;
+      } else if (fd.get(`${f.name}_remove`) === "on") {
+        data.imageId = null;
+        oldImageId = current?.imageId ?? null;
+      }
+      continue;
+    }
     const v = typeof raw === "string" ? raw.trim() : "";
     if (f.type === "checkbox") data[f.name] = raw === "on";
     else if (f.type === "date") data[f.name] = parseDay(v);
@@ -39,35 +55,37 @@ export async function saveItem(fd: FormData) {
     data.slug = id ? undefined : slug;
   }
   const saved = id ? await model(col.model).update({ where: { id }, data }) : await model(col.model).create({ data });
+  if (oldImageId) await db.image.deleteMany({ where: { id: oldImageId, posts: { none: {} } } });
   revalidatePath("/", "layout");
-  redirect(`/admin/${col.key}?saved=${encodeURIComponent(String(saved.title ?? ""))}`);
+  // Email members the first time a post is published (or an event is added), if the box is ticked.
+  const emailed = col.key === "posts" ? await announcePost(saved) : col.key === "events" ? await announceEvent(saved) : 0;
+  redirect(`/admin/${col.key}?saved=${encodeURIComponent(String(saved.title ?? ""))}${emailed ? `&emailed=${emailed}` : ""}`);
 }
 
 export async function deleteItem(fd: FormData) {
   await requireAdmin();
   const col = COLLECTIONS[String(fd.get("_collection"))];
   if (!col) redirect("/admin");
-  await model(col.model).delete({ where: { id: String(fd.get("_id")) } });
+  const removed = await model(col.model).delete({ where: { id: String(fd.get("_id")) } });
+  if (col.key === "posts" && removed.imageId) await db.image.deleteMany({ where: { id: removed.imageId, posts: { none: {} } } });
   revalidatePath("/", "layout");
   redirect(`/admin/${col.key}?deleted=1`);
 }
 
-export async function emailPost(fd: FormData) {
+/** Manual send or re-send from the edit page. */
+export async function emailMembersNow(fd: FormData) {
   await requireAdmin();
-  const post = await db.post.findUnique({ where: { id: String(fd.get("_id")) } });
-  if (!post) redirect("/admin/posts");
-  const recipients = await db.user.findMany({
-    where: { newsOptIn: true, membership: { status: { in: ["ACTIVE", "PAST_DUE"] }, expiresAt: { gt: new Date() } } },
-    select: { email: true },
-  });
-  for (const r of recipients) {
-    await sendEmail({
-      to: r.email,
-      subject: `PAOM: ${post.title}`,
-      text: `${post.body}\n\nRead on the website: ${appUrl()}/news/${post.slug}\n\nYou're getting this because you're a PAOM member. Change email settings: ${appUrl()}/members/account`,
-    });
+  const key = String(fd.get("_collection"));
+  const id = String(fd.get("_id"));
+  let sent = 0;
+  if (key === "posts") {
+    const post = await db.post.findUnique({ where: { id } });
+    if (post) sent = await announcePost(post, { force: true });
+  } else if (key === "events") {
+    const ev = await db.event.findUnique({ where: { id } });
+    if (ev) sent = await announceEvent(ev, { force: true });
   }
-  redirect(`/admin/posts/${post.id}?sent=${recipients.length}`);
+  redirect(`/admin/${key}/${id}?sent=${sent}`);
 }
 
 const siteSchema = z.object({

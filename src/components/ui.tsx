@@ -142,6 +142,12 @@ export function PostsList({ posts }: { posts: Post[] }) {
     <div className="posts">
       {posts.map((p) => (
         <article className="post" key={p.id}>
+          {p.imageId && (
+            <Link href={`/news/${p.slug}`} tabIndex={-1} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="post-img" src={`/media/${p.imageId}`} alt="" loading="lazy" />
+            </Link>
+          )}
           <div className="meta">{shortDate(p.publishedAt)}</div>
           <h3><Link href={`/news/${p.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{p.title}</Link></h3>
           <p>{p.body.length > 220 ? p.body.slice(0, 217).trimEnd() + "…" : p.body}</p>

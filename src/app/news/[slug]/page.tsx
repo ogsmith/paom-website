@@ -19,6 +19,10 @@ export default async function PostPage({ params }: { params: { slug: string } })
       </section>
       <section>
         <div className="wrap prose">
+          {post.imageId && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="post-hero" src={`/media/${post.imageId}`} alt={post.imageAlt ?? ""} />
+          )}
           <div className="post-body">{post.body}</div>
           <p><Link href="/education#news">All posts</Link></p>
         </div>
