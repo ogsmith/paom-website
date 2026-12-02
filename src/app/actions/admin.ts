@@ -13,6 +13,7 @@ import { saveUpload } from "@/lib/images";
 import { announceEvent, announcePost } from "@/lib/announce";
 import { DEFAULT_SITE } from "@/lib/content";
 import { pageDef } from "@/lib/pagetext";
+import { deleteVideo, isBlobUrl } from "@/lib/blob";
 
 const model = (name: string) => (db as any)[name];
 
@@ -28,8 +29,17 @@ export async function saveItem(fd: FormData) {
   const id = String(fd.get("_id") ?? "");
   const data: Record<string, unknown> = {};
   let oldImageId: string | null = null;
+  let oldVideo: string | null = null;
   for (const f of col.fields) {
     const raw = fd.get(f.name);
+    if (f.type === "video") {
+      const v = typeof raw === "string" ? raw.trim() : "";
+      if (v && !isBlobUrl(v)) redirect(`/admin/${col.key}/${id || "new"}?err=${encodeURIComponent("That video upload didn't finish. Upload it again.")}`);
+      const current: Record<string, string | null> | null = id ? await model(col.model).findUnique({ where: { id }, select: { [f.name]: true } }) : null;
+      if ((current?.[f.name] ?? null) !== (v || null)) oldVideo = current?.[f.name] ?? null;
+      data[f.name] = v || null;
+      continue;
+    }
     if (f.type === "image") {
       const current: { imageId: string | null } | null = id ? await model(col.model).findUnique({ where: { id }, select: { imageId: true } }) : null;
       if (raw instanceof File && raw.size > 0) {
@@ -63,6 +73,7 @@ export async function saveItem(fd: FormData) {
   }
   const saved = id ? await model(col.model).update({ where: { id }, data }) : await model(col.model).create({ data });
   if (oldImageId) await deleteUnusedImage(oldImageId);
+  if (oldVideo) await deleteVideo(oldVideo);
   revalidatePath("/", "layout");
   // Email members the first time a post is published (or an event is added), if the box is ticked.
   const emailed = col.key === "posts" ? await announcePost(saved) : col.key === "events" ? await announceEvent(saved) : 0;
@@ -75,6 +86,7 @@ export async function deleteItem(fd: FormData) {
   if (!col) redirect("/admin");
   const removed = await model(col.model).delete({ where: { id: String(fd.get("_id")) } });
   if (removed.imageId) await deleteUnusedImage(removed.imageId);
+  if (removed.videoFile) await deleteVideo(removed.videoFile);
   revalidatePath("/", "layout");
   redirect(`/admin/${col.key}?deleted=1`);
 }
@@ -95,18 +107,27 @@ export async function emailMembersNow(fd: FormData) {
   redirect(`/admin/${key}/${id}?sent=${sent}`);
 }
 
+const link = (name: string) =>
+  z.string().trim().max(500).default("").refine((v) => !v || /^https:\/\//i.test(v), `${name} link must start with https://`);
+
 const siteSchema = z.object({
   dues: z.coerce.number().min(0).max(10000),
   contactEmail: z.string().trim().email(),
   conferenceUrl: z.string().trim().max(500).refine((v) => !v || /^https?:\/\//i.test(v), "Conference link must start with https://"),
+  facebookUrl: link("Facebook"),
+  instagramUrl: link("Instagram"),
+  linkedinUrl: link("LinkedIn"),
 });
 
 export async function saveSite(fd: FormData) {
   await requireAdmin();
   const p = siteSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) redirect(`/admin/content?err=${encodeURIComponent(p.error.issues[0]?.message ?? "Check the form.")}`);
-  const { dues, conferenceUrl, contactEmail } = p.data;
-  const data = { contactEmail, duesCents: Math.round(dues * 100), conferenceUrl: conferenceUrl || null };
+  const { dues, conferenceUrl, contactEmail, facebookUrl, instagramUrl, linkedinUrl } = p.data;
+  const data = {
+    contactEmail, duesCents: Math.round(dues * 100), conferenceUrl: conferenceUrl || null,
+    facebookUrl: facebookUrl || null, instagramUrl: instagramUrl || null, linkedinUrl: linkedinUrl || null,
+  };
   await db.siteContent.upsert({
     where: { id: 1 },
     create: { id: 1, heroTitle: DEFAULT_SITE.heroTitle, heroText: DEFAULT_SITE.heroText, aboutMission: DEFAULT_SITE.aboutMission, ...data },

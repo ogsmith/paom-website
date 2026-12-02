@@ -1,7 +1,7 @@
 export type Field = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "date" | "url" | "select" | "checkbox" | "number" | "image";
+  type: "text" | "textarea" | "date" | "url" | "select" | "checkbox" | "number" | "image" | "video";
   options?: string[];
   required?: boolean;
   wide?: boolean;
@@ -22,8 +22,8 @@ export type Collection = {
 export const COLLECTIONS: Record<string, Collection> = {
   posts: {
     key: "posts", model: "post", title: "Posts", singular: "post",
-    hint: "News and announcements on the home page and the Education Hub. Published posts are emailed to members automatically unless you untick the email box.",
-    columns: [{ name: "publishedAt", label: "Date" }, { name: "title", label: "Title" }, { name: "status", label: "Status" }],
+    hint: "News and announcements on the News page, the home page and the Education Hub. Pinned posts stay at the top of the News page. Published posts are emailed to members automatically unless you untick the email box.",
+    columns: [{ name: "publishedAt", label: "Date" }, { name: "title", label: "Title" }, { name: "status", label: "Status" }, { name: "pinned", label: "Pinned" }],
     orderBy: { publishedAt: "desc" },
     fields: [
       { name: "title", label: "Title", type: "text", required: true, wide: true },
@@ -32,6 +32,8 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "body", label: "Post text", type: "textarea", required: true, wide: true, hint: "Plain text. Line breaks are kept." },
       { name: "image", label: "Image", type: "image", wide: true, hint: "JPG, PNG, GIF, or WebP, up to 4 MB. Shown on the post and in the member email." },
       { name: "imageAlt", label: "Image description", type: "text", wide: true, hint: "One sentence describing the image, for screen readers." },
+      { name: "author", label: "Posted by", type: "text", hint: "Optional. For example the board member's name." },
+      { name: "pinned", label: "Pin to the top of the News page", type: "checkbox" },
       { name: "emailMembers", label: "Email this post to members when it's published", type: "checkbox" },
     ],
   },
@@ -52,7 +54,7 @@ export const COLLECTIONS: Record<string, Collection> = {
   },
   recordings: {
     key: "recordings", model: "recording", title: "Recorded webinars", singular: "recording",
-    hint: "Members watch these in the Education Hub and member area.",
+    hint: "Members watch these in the Education Hub and member area. Upload the video file, or paste a link if it's hosted elsewhere.",
     columns: [{ name: "airedOn", label: "Aired" }, { name: "title", label: "Title" }, { name: "topic", label: "Topic" }],
     orderBy: { airedOn: "desc" },
     fields: [
@@ -60,7 +62,8 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "airedOn", label: "Aired on", type: "date" },
       { name: "topic", label: "Topic", type: "text", required: true },
       { name: "label", label: "Length or label", type: "text", hint: "For example 58 min, 3-part series, Free CME" },
-      { name: "videoUrl", label: "Recording link", type: "url", wide: true, hint: "Unlisted YouTube or Vimeo link, or a CME platform page." },
+      { name: "videoFile", label: "Video file", type: "video", wide: true, hint: "MP4 works best in every browser. Uploads go straight to video storage, up to 5 GB. Members watch it on the site." },
+      { name: "videoUrl", label: "Or a recording link", type: "url", wide: true, hint: "Only if the video lives elsewhere, such as an unlisted YouTube or Vimeo link or a CME platform page. An uploaded video is used first." },
       { name: "description", label: "Description", type: "textarea", wide: true },
     ],
   },
