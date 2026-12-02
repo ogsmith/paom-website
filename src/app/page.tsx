@@ -34,7 +34,7 @@ export default async function Home() {
               )) : <p>New sessions will be posted soon.</p>}
             </div>
             <div style={{ marginTop: "1rem" }}>
-              <Link href="/events" style={{ color: "#8fd6d3", fontWeight: 600 }}>See all events</Link>
+              <Link href="/events" style={{ color: "#8fd0f2", fontWeight: 600 }}>See all events</Link>
             </div>
           </aside>
         </div>

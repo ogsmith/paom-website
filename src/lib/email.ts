@@ -61,13 +61,13 @@ export function emailHtml(opts: { eyebrow: string; title: string; body: string; 
   return `<!doctype html><html><body style="margin:0;background:#f2f5f6;font-family:Helvetica,Arial,sans-serif;color:#1b2a38">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f5f6;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden">
-<tr><td style="background:#1f3a56;padding:20px 28px;border-left:6px solid #0e7f80"><span style="color:#ffffff;font-family:Georgia,serif;font-size:22px;font-weight:bold">PAOM</span><span style="color:#b9cfdd;font-size:12px;padding-left:10px">PAs in Obesity Medicine</span></td></tr>
+<tr><td style="background:#003070;padding:16px 28px;border-left:6px solid #2eabe1"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#ffffff;border-radius:6px;padding:2px;line-height:0"><img src="${appUrl()}/brand/paom-mark-email.png" alt="PAOM" width="44" height="44" style="display:block;border:0"></td><td style="padding-left:12px"><span style="color:#ffffff;font-family:Georgia,serif;font-size:22px;font-weight:bold">PAOM</span><br><span style="color:#b8cbe4;font-size:12px">PAs in Obesity Medicine</span></td></tr></table></td></tr>
 ${opts.imageUrl ? `<tr><td><img src="${esc(opts.imageUrl)}" alt="${esc(opts.imageAlt ?? "")}" width="600" style="display:block;width:100%;max-width:600px;height:auto"></td></tr>` : ""}
 <tr><td style="padding:28px">
-<div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#0a6566;margin-bottom:8px">${esc(opts.eyebrow)}</div>
+<div style="font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#165a99;margin-bottom:8px">${esc(opts.eyebrow)}</div>
 <h1 style="font-family:Georgia,serif;font-size:24px;line-height:1.25;margin:0 0 16px;color:#1b2a38">${esc(opts.title)}</h1>
 ${paras}
-${opts.cta ? `<p style="margin:24px 0 0"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#0e7f80;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px">${esc(opts.cta.label)}</a></p>` : ""}
+${opts.cta ? `<p style="margin:24px 0 0"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:#1f6fb8;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px">${esc(opts.cta.label)}</a></p>` : ""}
 </td></tr>
 <tr><td style="padding:16px 28px;border-top:1px solid #dbe3e7;font-size:12px;color:#5a6b7a;line-height:1.5">${opts.footer}</td></tr>
 </table></td></tr></table></body></html>`;

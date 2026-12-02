@@ -6,12 +6,13 @@ import { Footer } from "@/components/Footer";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: { default: "PAOM | PAs in Obesity Medicine", template: "%s | PAOM" },
   description:
     "PAOM is the professional home for PAs in obesity medicine: live and recorded webinars, CME, clinic resources, and a national community.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#1f3a56" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#003070" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
