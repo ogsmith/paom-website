@@ -118,6 +118,8 @@ model Post {
   imageId     String?
   image       Image?     @relation(fields: [imageId], references: [id], onDelete: SetNull)
   imageAlt    String?
+  pinned      Boolean    @default(false) // shown at the top of the News page
+  author      String?    // optional "Posted by" name
   emailMembers Boolean   @default(true) // email members automatically when published
   emailedAt   DateTime?  // set once the announcement email has gone out
   createdAt   DateTime   @default(now())
@@ -147,7 +149,8 @@ model Recording {
   topic       String
   label       String?  // "58 min", "3-part series", "Free CME"
   description String?
-  videoUrl    String?
+  videoUrl    String?  // link to a video hosted elsewhere (YouTube, Vimeo, CME platform)
+  videoFile   String?  // uploaded video in Vercel Blob; played on the members-only watch page
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -174,6 +177,9 @@ model SiteContent {
   duesCents     Int     @default(5000)
   contactEmail  String
   conferenceUrl String?
+  facebookUrl   String?
+  instagramUrl  String?
+  linkedinUrl   String?
   updatedAt     DateTime @updatedAt
 }
 

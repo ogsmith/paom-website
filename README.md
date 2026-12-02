@@ -26,6 +26,10 @@ The website for PAOM (PAs in Obesity Medicine). It includes a public site, an Ed
 
 In the admin, **Pages and settings** lists every page (Home, About, Board of Directors, Membership, Education Hub, Events, Conference, Contact and the footer). Each page's headings, paragraphs and bullet lists can be edited there. Clearing a box brings back the original text. In paragraphs, a blank line starts a new paragraph and `[link text](https://example.com)` makes a link. The defaults live in `src/lib/pagetext.ts`; add a field there to make more text editable.
 
+Settings, on the same admin page, holds dues, the contact email, the conference link, and the Facebook, Instagram and LinkedIn links shown as icons in the footer and on the Contact page. An empty social link hides its icon.
+
+**News** (`/news`) lists published posts, pinned posts first and then newest first, 10 per page, with a search box that matches titles, post text and the "Posted by" name. Pin a post or set "Posted by" in the admin's post editor.
+
 **Board of Directors** in the admin adds, orders and removes board members, with a photo, credentials, role and bio. They show on `/board`.
 
 ## Membership logic
@@ -45,6 +49,12 @@ In the admin, **Pages and settings** lists every page (Home, About, Board of Dir
 ## Post images
 
 Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images are stored in Postgres and served from `/media/[id]` with long-term caching, so they need no separate file-storage account. They appear on post cards, on the post page, and in the announcement email.
+
+## Webinar videos (Vercel Blob)
+
+Admins upload a recording's video file in the recording editor. The browser sends the file straight to Vercel Blob (`/api/admin/video-upload` only hands out a short-lived, admin-only upload token), so file size isn't limited by the server; the cap is 5 GB. Members watch it on `/members/recordings/[id]`, which is members-only and logs a "watch" activity. Replacing or removing a video, or deleting the recording, deletes the old file from storage.
+
+Setup: in Vercel, open the project, go to **Storage**, create a **Blob** store, and connect it to the project. That adds `BLOB_READ_WRITE_TOKEN`; redeploy afterwards. Without it, the upload box explains that storage isn't connected and the "recording link" box still works. Blob URLs are public but long and random, and they're only shown on the members-only page.
 
 ## Setup checklist
 

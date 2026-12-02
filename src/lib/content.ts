@@ -10,6 +10,9 @@ export const DEFAULT_SITE = {
   duesCents: 5000,
   contactEmail: "info@paom.org",
   conferenceUrl: null as string | null,
+  facebookUrl: "https://www.facebook.com/groups/PAsinObesityMedicine" as string | null,
+  instagramUrl: "https://www.instagram.com/pasinobesitymedicine" as string | null,
+  linkedinUrl: "https://www.linkedin.com/in/pasinobesitymedicine/" as string | null,
 };
 
 export const getSite = cache(async () => {

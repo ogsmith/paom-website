@@ -8,6 +8,7 @@ import { Flash, SectionHead } from "@/components/ui";
 function cell(v: unknown, name: string) {
   if (v instanceof Date) return shortDate(v);
   if (name === "membersOnly") return v ? "Members only" : "Public";
+  if (name === "pinned") return v ? <span className="chip lock">Pinned</span> : "";
   if (name === "status") return <span className={`chip ${v === "PUBLISHED" ? "live" : ""}`}>{v === "PUBLISHED" ? "Published" : "Draft"}</span>;
   return v == null ? "" : String(v);
 }

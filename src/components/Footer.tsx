@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getText } from "@/lib/pagetext";
 import { RichText } from "./RichText";
+import { SocialLinks } from "./SocialLinks";
 
 export async function Footer() {
   const t = await getText("footer");
@@ -17,6 +18,7 @@ export async function Footer() {
           <ul>
             <li><Link href="/about">About PAOM</Link></li>
             <li><Link href="/board">Board of Directors</Link></li>
+            <li><Link href="/news">News</Link></li>
             <li><Link href="/membership">Membership</Link></li>
             <li><Link href="/education">Education Hub</Link></li>
             <li><Link href="/events">Events</Link></li>
@@ -33,11 +35,7 @@ export async function Footer() {
         </div>
         <div>
           <h4>Follow PAOM</h4>
-          <ul>
-            <li><a href="https://www.facebook.com/groups/PAsinObesityMedicine" target="_blank" rel="noopener noreferrer">Facebook group</a></li>
-            <li><a href="https://www.instagram.com/pasinobesitymedicine" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-            <li><a href="https://www.linkedin.com/in/pasinobesitymedicine/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-          </ul>
+          <SocialLinks labels className="social labeled" />
         </div>
       </div>
     </footer>

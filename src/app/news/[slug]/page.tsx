@@ -14,7 +14,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
         <div className="wrap stack">
           <div className="eyebrow">News{post.status !== "PUBLISHED" ? " · Draft preview" : ""}</div>
           <h1>{post.title}</h1>
-          <p className="lede">{longDate(post.publishedAt)}</p>
+          <p className="lede">{longDate(post.publishedAt)}{post.author ? ` · Posted by ${post.author}` : ""}</p>
         </div>
       </section>
       <section>
@@ -24,7 +24,7 @@ export default async function PostPage({ params }: { params: { slug: string } })
             <img className="post-hero" src={`/media/${post.imageId}`} alt={post.imageAlt ?? ""} />
           )}
           <div className="post-body">{post.body}</div>
-          <p><Link href="/education#news">All posts</Link></p>
+          <p><Link href="/news">All news</Link></p>
         </div>
       </section>
     </>

@@ -7,7 +7,7 @@ import { ArchiveList, EventRows, Hero, PostsList, ResourceGroups, SectionHead } 
 export const metadata = { title: "Education Hub" };
 
 export default async function Education() {
-  const [t, user, events, recs, res, posts] = await Promise.all([getText("education"), getCurrentUser(), upcomingEvents(), recordings(), resources(), publishedPosts()]);
+  const [t, user, events, recs, res, posts] = await Promise.all([getText("education"), getCurrentUser(), upcomingEvents(), recordings(), resources(), publishedPosts(6)]);
   const member = !!user && (user.role === "ADMIN" || hasAccess(user.membership));
   return (
     <>
@@ -38,7 +38,7 @@ export default async function Education() {
       </section>
       <section id="news" className="tint">
         <div className="wrap">
-          <SectionHead eyebrow="News" title={t("newsTitle")} />
+          <SectionHead eyebrow="News" title={t("newsTitle")} action={<Link className="btn small ghost" href="/news">All news</Link>} />
           <PostsList posts={posts} />
         </div>
       </section>

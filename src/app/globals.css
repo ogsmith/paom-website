@@ -271,3 +271,30 @@ input[type=file]{padding:.55rem;background:var(--surface-2)}
 .board-name span{font-family:var(--body);font-size:1rem;font-weight:500;color:var(--muted)}
 .board-card .prose p{margin:0 0 .7rem}
 @media (max-width:640px){.board-card{grid-template-columns:1fr;gap:1rem}.board-photo{width:120px;height:120px}}
+
+/* Social media icon links (footer and Contact page) */
+.social{list-style:none;padding:0;margin:0;display:flex;gap:.6rem;flex-wrap:wrap}
+.social a{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:999px;background:var(--accent-wash);color:var(--accent-ink);text-decoration:none}
+.social a:hover{background:var(--accent);color:#fff}
+.social.labeled{flex-direction:column;gap:.5rem}
+.social.labeled a{width:auto;height:auto;background:none;border-radius:0;gap:.55rem;color:#fff}
+.social.labeled a:hover{background:none;color:#fff;text-decoration:underline}
+.social.labeled svg{width:20px;height:20px;color:var(--sky,#2eabe1)}
+
+/* News page */
+.newssearch{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.6rem}
+.newssearch input{flex:1 1 240px;min-width:0}
+.newslist{display:flex;flex-direction:column}
+.newsitem{display:grid;grid-template-columns:1fr;gap:1.2rem;padding:1.4rem 0;border-top:1px solid var(--line)}
+.newsitem:last-child{border-bottom:1px solid var(--line)}
+.newsitem.has-img{grid-template-columns:220px 1fr}
+.newsitem img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px}
+.newsitem .meta{font-size:.85rem;color:var(--muted);display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.newsitem h2{font-size:1.3rem;margin:0}
+.newsitem h2 a{color:inherit;text-decoration:none}
+.newsitem h2 a:hover{text-decoration:underline}
+.newsitem p{color:var(--muted);margin:0}
+@media (max-width:640px){.newsitem.has-img{grid-template-columns:1fr}}
+.upload-progress{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.upload-progress progress{width:min(320px,100%);height:.7rem}
+.watch video{display:block;width:100%;max-height:72vh;background:#000;border-radius:var(--r)}

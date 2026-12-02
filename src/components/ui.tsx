@@ -86,7 +86,9 @@ export function ArchiveList({ items, canWatch }: { items: Recording[]; canWatch:
             {x.description && <p className="hint">{x.description}</p>}
             <div>
               {canWatch ? (
-                x.videoUrl ? (
+                x.videoFile ? (
+                  <Link className="btn small" href={`/members/recordings/${x.id}`}>Watch recording</Link>
+                ) : x.videoUrl ? (
                   <a className="btn small" href={`/go/recording/${x.id}`} target="_blank" rel="noopener">Watch recording</a>
                 ) : (
                   <span className="hint">Recording link coming soon</span>

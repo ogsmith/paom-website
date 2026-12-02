@@ -63,7 +63,7 @@ export default async function Home() {
 
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <SectionHead eyebrow="News" title={t("newsTitle")} action={<Link className="btn small ghost" href="/education#news">All posts</Link>} />
+          <SectionHead eyebrow="News" title={t("newsTitle")} action={<Link className="btn small ghost" href="/news">All news</Link>} />
           <PostsList posts={posts} />
         </div>
       </section>

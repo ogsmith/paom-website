@@ -60,6 +60,13 @@ export const PAGES: PageDef[] = [
     ],
   },
   {
+    id: "news", label: "News", path: "/news",
+    fields: [
+      ...hero("News", "News and announcements", "Updates from the PAOM board: webinars, CME, elections, conference news, and opportunities for PAs in obesity medicine."),
+      { key: "empty", label: "Shown when there are no posts yet", type: "text", default: "No news yet. Check back soon." },
+    ],
+  },
+  {
     id: "membership", label: "Membership", path: "/membership",
     fields: [
       ...hero("Membership", "Join PAOM", "One membership, one price. It covers every live webinar, the recorded webinar library, and member resources for 12 months."),

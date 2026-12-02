@@ -8,6 +8,8 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 import { deleteItem, emailMembersNow, saveItem } from "@/app/actions/admin";
 import { shortDate } from "@/lib/format";
 import { emailEnabled } from "@/lib/email";
+import { blobEnabled } from "@/lib/blob";
+import { VideoUpload } from "@/components/VideoUpload";
 
 export default async function EditItem({ params, searchParams }: { params: { collection: string; id: string }; searchParams: { err?: string; sent?: string } }) {
   const col = COLLECTIONS[params.collection];
@@ -53,6 +55,8 @@ export default async function EditItem({ params, searchParams }: { params: { col
                 </div>
               );
             }
+            if (f.type === "video")
+              return <VideoUpload key={f.name} name={f.name} current={(item[f.name] as string | null) ?? null} enabled={blobEnabled()} hint={f.hint} />;
             if (f.type === "checkbox")
               return <label key={f.name} className="inline" htmlFor={id} style={style}><input type="checkbox" id={id} name={f.name} defaultChecked={isNew ? f.name === "emailMembers" : !!item[f.name]} /> {f.label}</label>;
             const ctl =
