@@ -9,8 +9,8 @@ export type Field = {
 };
 
 export type Collection = {
-  key: "posts" | "events" | "recordings" | "resources";
-  model: "post" | "event" | "recording" | "resource";
+  key: "posts" | "events" | "recordings" | "resources" | "board";
+  model: "post" | "event" | "recording" | "resource" | "boardMember";
   title: string;
   singular: string;
   hint: string;
@@ -77,6 +77,20 @@ export const COLLECTIONS: Record<string, Collection> = {
       { name: "description", label: "Description", type: "textarea", wide: true },
       { name: "membersOnly", label: "Members only", type: "checkbox" },
       { name: "sortOrder", label: "Sort order", type: "number", hint: "Lower numbers show first in their group." },
+    ],
+  },
+  board: {
+    key: "board", model: "boardMember", title: "Board of Directors", singular: "board member",
+    hint: "Shown on the Board of Directors page, in sort order.",
+    columns: [{ name: "sortOrder", label: "Order" }, { name: "name", label: "Name" }, { name: "title", label: "Board role" }],
+    orderBy: { sortOrder: "asc" },
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "credentials", label: "Credentials", type: "text", hint: "For example MPAS, PA-C" },
+      { name: "title", label: "Board role", type: "text", hint: "For example President, Treasurer, Director" },
+      { name: "sortOrder", label: "Sort order", type: "number", hint: "Lower numbers show first." },
+      { name: "image", label: "Photo", type: "image", wide: true, hint: "A square head-and-shoulders photo works best. JPG, PNG, GIF, or WebP, up to 4 MB." },
+      { name: "bio", label: "Bio", type: "textarea", wide: true, hint: "Leave a blank line between paragraphs." },
     ],
   },
 };

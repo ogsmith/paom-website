@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 
 const LINKS = [
   ["/about", "About"],
+  ["/board", "Board"],
   ["/membership", "Membership"],
   ["/education", "Education"],
   ["/events", "Events"],
@@ -12,7 +13,8 @@ const LINKS = [
   ["/contact", "Contact"],
 ] as const;
 
-export function NavLinks({ signedIn, isAdmin }: { signedIn: boolean; isAdmin: boolean }) {
+// The admin portal is reached at /admin (admins land there after signing in), so it has no nav link.
+export function NavLinks({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
@@ -28,7 +30,6 @@ export function NavLinks({ signedIn, isAdmin }: { signedIn: boolean; isAdmin: bo
             {label}
           </Link>
         ))}
-        {isAdmin && <Link href="/admin" aria-current={cur("/admin")}>Admin</Link>}
         <Link href="/members" aria-current={cur("/members")}>{signedIn ? "Member area" : "Member sign in"}</Link>
         {!signedIn && <Link href="/join" className="cta">Join PAOM</Link>}
       </nav>

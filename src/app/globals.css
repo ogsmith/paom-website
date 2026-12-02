@@ -261,3 +261,13 @@ label.toggle{justify-content:flex-start}
 .post-img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:.4rem}
 .post-hero{display:block;width:100%;max-height:480px;object-fit:cover;border-radius:var(--r)}
 input[type=file]{padding:.55rem;background:var(--surface-2)}
+
+/* Board of Directors */
+.board{display:grid;gap:1.4rem}
+.board-card{display:grid;grid-template-columns:160px 1fr;gap:1.6rem;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:1.5rem}
+.board-photo{width:160px;height:160px;border-radius:50%;object-fit:cover;background:var(--accent-wash)}
+.board-initials{display:flex;align-items:center;justify-content:center;font:600 2.6rem var(--display);color:var(--accent-ink)}
+.board-name{font-size:1.45rem}
+.board-name span{font-family:var(--body);font-size:1rem;font-weight:500;color:var(--muted)}
+.board-card .prose p{margin:0 0 .7rem}
+@media (max-width:640px){.board-card{grid-template-columns:1fr;gap:1rem}.board-photo{width:120px;height:120px}}

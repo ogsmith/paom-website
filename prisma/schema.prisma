@@ -195,4 +195,26 @@ model Image {
   data      Bytes
   createdAt DateTime @default(now())
   posts     Post[]
+  board     BoardMember[]
+}
+
+/// Board of directors, shown on /board in sortOrder.
+model BoardMember {
+  id          String   @id @default(cuid())
+  name        String
+  title       String?  // board role, e.g. President
+  credentials String?  // e.g. MPAS, PA-C
+  bio         String?
+  imageId     String?
+  image       Image?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+/// Editable page text, keyed like "home.heroTitle". Defaults live in src/lib/pagetext.ts.
+model PageText {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

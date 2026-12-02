@@ -1,18 +1,22 @@
 import Link from "next/link";
+import { getText } from "@/lib/pagetext";
+import { RichText } from "./RichText";
 
-export function Footer() {
+export async function Footer() {
+  const t = await getText("footer");
   return (
     <footer className="site">
       <div className="wrap">
         <div className="stack" style={{ gap: ".6rem" }}>
           <b style={{ color: "#fff", fontFamily: "var(--display)", fontSize: "1.3rem" }}>PAOM</b>
-          <p>PAs in Obesity Medicine. A professional community for physician assistants and associates who treat obesity, and those who want to.</p>
+          <RichText text={t("tagline")} />
           <p>© {new Date().getFullYear()} PAOM</p>
         </div>
         <div>
           <h4>Organization</h4>
           <ul>
             <li><Link href="/about">About PAOM</Link></li>
+            <li><Link href="/board">Board of Directors</Link></li>
             <li><Link href="/membership">Membership</Link></li>
             <li><Link href="/education">Education Hub</Link></li>
             <li><Link href="/events">Events</Link></li>

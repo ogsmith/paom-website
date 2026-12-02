@@ -1,30 +1,24 @@
-import { getSite } from "@/lib/content";
+import { getText } from "@/lib/pagetext";
 import { Hero } from "@/components/ui";
+import { RichText } from "@/components/RichText";
 
 export const metadata = { title: "About" };
 
 export default async function About() {
-  const site = await getSite();
+  const t = await getText("about");
   return (
     <>
-      <Hero eyebrow="About PAOM" title="PAs in Obesity Medicine" lede="PAOM brings together physician assistants and associates who care for patients with obesity, so they can learn from each other and practice with confidence." />
+      <Hero eyebrow={t("eyebrow")} title={t("heroTitle")} lede={t("heroText")} />
       <section>
         <div className="wrap split">
           <div className="prose">
-            <h2>Our mission</h2>
-            <p>{site.aboutMission}</p>
-            <p>PAOM began as a specialty group on the MyPA Network and grew into a community of more than a thousand PAs and students. Our first annual conference brought 190 attendees together.</p>
-            <p>This website is our new home. Members can join and renew online, watch recorded webinars, and find current live event links in one place.</p>
+            <h2>{t("missionTitle")}</h2>
+            <RichText text={t("mission")} />
+            <RichText text={t("story")} />
           </div>
           <div className="panel stack">
-            <h3>What we do</h3>
-            <ul className="ticks">
-              <li>Live webinars led by practicing clinicians</li>
-              <li>A library of recorded sessions</li>
-              <li>CE and clinic-ready resources</li>
-              <li>An annual conference with our partner Focus Med</li>
-              <li>A peer community for questions and case discussion</li>
-            </ul>
+            <h3>{t("whatTitle")}</h3>
+            <ul className="ticks">{t.list("whatList").map((x) => <li key={x}>{x}</li>)}</ul>
           </div>
         </div>
       </section>

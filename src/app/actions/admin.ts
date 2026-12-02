@@ -11,8 +11,15 @@ import { addYear, longDate, parseDay, slugify } from "@/lib/format";
 import { appUrl, sendEmail } from "@/lib/email";
 import { saveUpload } from "@/lib/images";
 import { announceEvent, announcePost } from "@/lib/announce";
+import { DEFAULT_SITE } from "@/lib/content";
+import { pageDef } from "@/lib/pagetext";
 
 const model = (name: string) => (db as any)[name];
+
+/** Remove an uploaded image once nothing points at it any more. */
+async function deleteUnusedImage(id: string) {
+  await db.image.deleteMany({ where: { id, posts: { none: {} }, board: { none: {} } } });
+}
 
 export async function saveItem(fd: FormData) {
   await requireAdmin();
@@ -24,7 +31,7 @@ export async function saveItem(fd: FormData) {
   for (const f of col.fields) {
     const raw = fd.get(f.name);
     if (f.type === "image") {
-      const current = id ? await db.post.findUnique({ where: { id }, select: { imageId: true } }) : null;
+      const current: { imageId: string | null } | null = id ? await model(col.model).findUnique({ where: { id }, select: { imageId: true } }) : null;
       if (raw instanceof File && raw.size > 0) {
         const up = await saveUpload(raw);
         if (up.err) redirect(`/admin/${col.key}/${id || "new"}?err=${encodeURIComponent(up.err)}`);
@@ -55,11 +62,11 @@ export async function saveItem(fd: FormData) {
     data.slug = id ? undefined : slug;
   }
   const saved = id ? await model(col.model).update({ where: { id }, data }) : await model(col.model).create({ data });
-  if (oldImageId) await db.image.deleteMany({ where: { id: oldImageId, posts: { none: {} } } });
+  if (oldImageId) await deleteUnusedImage(oldImageId);
   revalidatePath("/", "layout");
   // Email members the first time a post is published (or an event is added), if the box is ticked.
   const emailed = col.key === "posts" ? await announcePost(saved) : col.key === "events" ? await announceEvent(saved) : 0;
-  redirect(`/admin/${col.key}?saved=${encodeURIComponent(String(saved.title ?? ""))}${emailed ? `&emailed=${emailed}` : ""}`);
+  redirect(`/admin/${col.key}?saved=${encodeURIComponent(String(saved.title ?? saved.name ?? ""))}${emailed ? `&emailed=${emailed}` : ""}`);
 }
 
 export async function deleteItem(fd: FormData) {
@@ -67,7 +74,7 @@ export async function deleteItem(fd: FormData) {
   const col = COLLECTIONS[String(fd.get("_collection"))];
   if (!col) redirect("/admin");
   const removed = await model(col.model).delete({ where: { id: String(fd.get("_id")) } });
-  if (col.key === "posts" && removed.imageId) await db.image.deleteMany({ where: { id: removed.imageId, posts: { none: {} } } });
+  if (removed.imageId) await deleteUnusedImage(removed.imageId);
   revalidatePath("/", "layout");
   redirect(`/admin/${col.key}?deleted=1`);
 }
@@ -89,9 +96,6 @@ export async function emailMembersNow(fd: FormData) {
 }
 
 const siteSchema = z.object({
-  heroTitle: z.string().trim().min(1).max(200),
-  heroText: z.string().trim().min(1).max(600),
-  aboutMission: z.string().trim().min(1).max(2000),
   dues: z.coerce.number().min(0).max(10000),
   contactEmail: z.string().trim().email(),
   conferenceUrl: z.string().trim().max(500).refine((v) => !v || /^https?:\/\//i.test(v), "Conference link must start with https://"),
@@ -101,11 +105,38 @@ export async function saveSite(fd: FormData) {
   await requireAdmin();
   const p = siteSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) redirect(`/admin/content?err=${encodeURIComponent(p.error.issues[0]?.message ?? "Check the form.")}`);
-  const { dues, conferenceUrl, ...rest } = p.data;
-  const data = { ...rest, duesCents: Math.round(dues * 100), conferenceUrl: conferenceUrl || null };
-  await db.siteContent.upsert({ where: { id: 1 }, create: { id: 1, ...data }, update: data });
+  const { dues, conferenceUrl, contactEmail } = p.data;
+  const data = { contactEmail, duesCents: Math.round(dues * 100), conferenceUrl: conferenceUrl || null };
+  await db.siteContent.upsert({
+    where: { id: 1 },
+    create: { id: 1, heroTitle: DEFAULT_SITE.heroTitle, heroText: DEFAULT_SITE.heroText, aboutMission: DEFAULT_SITE.aboutMission, ...data },
+    update: data,
+  });
   revalidatePath("/", "layout");
   redirect("/admin/content?saved=1");
+}
+
+/** Save one page's text. A blank field, or one matching the default, goes back to the default text. */
+export async function savePageText(fd: FormData) {
+  const admin = await requireAdmin();
+  const page = pageDef(String(fd.get("_page")));
+  if (!page) redirect("/admin/content");
+  const ops: Prisma.PrismaPromise<unknown>[] = [];
+  for (const f of page.fields) {
+    const key = `${page.id}.${f.key}`;
+    const raw = String(fd.get(f.key) ?? "").replace(/\r\n/g, "\n").trim();
+    const value = f.type === "line" ? raw.replace(/\s*\n\s*/g, " ") : raw;
+    if (value.length > 5000) redirect(`/admin/content/${page.id}?err=${encodeURIComponent(`${f.label} is too long.`)}`);
+    ops.push(
+      !value || value === f.default
+        ? db.pageText.deleteMany({ where: { key } })
+        : db.pageText.upsert({ where: { key }, create: { key, value }, update: { value } }),
+    );
+  }
+  await db.$transaction(ops);
+  await logActivity(admin.id, "admin", `Edited page text: ${page.label}`);
+  revalidatePath("/", "layout");
+  redirect(`/admin/content/${page.id}?saved=1`);
 }
 
 async function memberOrBack(fd: FormData) {

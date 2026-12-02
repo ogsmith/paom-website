@@ -1,20 +1,30 @@
 import Link from "next/link";
 import { getSite } from "@/lib/content";
+import { getText } from "@/lib/pagetext";
 import { money } from "@/lib/format";
 import { publishedPosts, upcomingEvents } from "@/lib/queries";
 import { DateBadge, PostsList, SectionHead } from "@/components/ui";
+import { RichText } from "@/components/RichText";
 
 export default async function Home() {
-  const [site, events, posts] = await Promise.all([getSite(), upcomingEvents(3), publishedPosts(3)]);
+  const [site, t, events, posts] = await Promise.all([getSite(), getText("home"), upcomingEvents(3), publishedPosts(3)]);
   const dues = money(site.duesCents).replace(".00", "");
+  const card = (n: 1 | 2 | 3, href: string, cta: string) => (
+    <div className="card">
+      <span className="chip lock" style={{ alignSelf: "flex-start" }}>Members</span>
+      <h3>{t(`card${n}Title`)}</h3>
+      <RichText text={t(`card${n}Text`)} />
+      <div className="foot"><Link href={href}>{cta}</Link></div>
+    </div>
+  );
   return (
     <>
       <section className="band hero">
         <div className="wrap hero-grid">
           <div>
-            <div className="eyebrow">PAs in Obesity Medicine</div>
-            <h1>{site.heroTitle}</h1>
-            <p className="lede">{site.heroText}</p>
+            <div className="eyebrow">{t("eyebrow")}</div>
+            <h1>{t("heroTitle")}</h1>
+            <RichText text={t("heroText")} className="lede" />
             <div className="actions">
               <Link className="btn" href="/join">Become a member</Link>
               <Link className="btn light" href="/members">Member sign in</Link>
@@ -42,18 +52,18 @@ export default async function Home() {
 
       <section>
         <div className="wrap">
-          <SectionHead eyebrow="What members get" title="Everything in one place, built for working clinicians" />
+          <SectionHead eyebrow={t("membersEyebrow")} title={t("membersTitle")} />
           <div className="grid3">
-            <div className="card"><span className="chip lock" style={{ alignSelf: "flex-start" }}>Members</span><h3>Live webinars</h3><p>Evening sessions on medications, nutrition, lifestyle treatment, and running an obesity practice. Join links are posted in the member area.</p><div className="foot"><Link href="/education">View the schedule</Link></div></div>
-            <div className="card"><span className="chip lock" style={{ alignSelf: "flex-start" }}>Members</span><h3>Recorded webinars</h3><p>Missed a session? Every recorded webinar is available to watch on your schedule, sorted by topic.</p><div className="foot"><Link href="/education#recordings">Browse recordings</Link></div></div>
-            <div className="card"><span className="chip lock" style={{ alignSelf: "flex-start" }}>Members</span><h3>CE and clinic resources</h3><p>On-demand CE, reference sheets, templates, and patient handouts you can use in practice the next day.</p><div className="foot"><Link href="/education#resources">Browse resources</Link></div></div>
+            {card(1, "/education", "View the schedule")}
+            {card(2, "/education#recordings", "Browse recordings")}
+            {card(3, "/education#resources", "Browse resources")}
           </div>
         </div>
       </section>
 
       <section style={{ paddingTop: 0 }}>
         <div className="wrap">
-          <SectionHead eyebrow="News" title="Latest from PAOM" action={<Link className="btn small ghost" href="/education#news">All posts</Link>} />
+          <SectionHead eyebrow="News" title={t("newsTitle")} action={<Link className="btn small ghost" href="/education#news">All posts</Link>} />
           <PostsList posts={posts} />
         </div>
       </section>
@@ -61,15 +71,15 @@ export default async function Home() {
       <section className="wash">
         <div className="wrap split">
           <div className="stack">
-            <div className="eyebrow">Annual conference</div>
-            <h2>The PAOM Annual Conference</h2>
-            <p className="lede">Our first conference brought 190 PAs together. Registration, the agenda, and travel details are on the conference website, run by our partner Focus Med.</p>
+            <div className="eyebrow">{t("confEyebrow")}</div>
+            <h2>{t("confTitle")}</h2>
+            <RichText text={t("confText")} className="lede" />
             <div className="actions" style={{ marginTop: ".6rem" }}><Link className="btn" href="/conference">Conference details</Link></div>
           </div>
           <div className="panel stack">
-            <h3>New to PAOM?</h3>
-            <p style={{ color: "var(--muted)" }}>Join online in about two minutes. Membership runs for 12 months from the day you join, and we email you before it renews.</p>
-            <ul className="ticks"><li>Full access to live and recorded webinars</li><li>Members-only resources</li><li>Member announcements by email</li></ul>
+            <h3>{t("joinTitle")}</h3>
+            <RichText text={t("joinText")} style={{ color: "var(--muted)" }} />
+            <ul className="ticks">{t.list("joinList").map((x) => <li key={x}>{x}</li>)}</ul>
             <div><Link className="btn" href="/join">Join for {dues} a year</Link></div>
           </div>
         </div>
