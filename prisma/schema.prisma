@@ -4,7 +4,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Names match Vercel's Neon integration (connected with the "PAOM_" prefix).
+  url       = env("PAOM_DATABASE_URL")          // pooled: used by the running site
+  directUrl = env("PAOM_DATABASE_URL_UNPOOLED") // direct: used by migrations
 }
 
 enum Role {

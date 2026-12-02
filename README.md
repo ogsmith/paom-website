@@ -42,7 +42,7 @@ Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images 
 
 ## Setup checklist
 
-1. **Database.** Create a Postgres database. Neon (neon.tech, free tier) or Vercel's Storage tab with Neon both work. Copy the connection string into `DATABASE_URL`. `npm run build` runs `prisma migrate deploy`, which creates and updates the tables.
+1. **Database.** In Vercel, go to Storage, then Neon, and connect it to the project with the env var prefix `PAOM_`. That sets `PAOM_DATABASE_URL` (pooled, used by the site) and `PAOM_DATABASE_URL_UNPOOLED` (direct, used for migrations). `npm run build` runs `prisma migrate deploy`, which creates and updates the tables.
 2. **Hosting.** Import this repo into Vercel and add the environment variables from `.env.example`.
 3. **Session secret.** Set `SESSION_SECRET` to the output of `openssl rand -base64 48`.
 4. **Google sign-in.**
@@ -67,7 +67,7 @@ Admins can upload a JPG, PNG, GIF, or WebP image (up to 4 MB) to a post. Images 
 ## Local development
 
 ```bash
-cp .env.example .env    # fill in DATABASE_URL and SESSION_SECRET at minimum
+cp .env.example .env    # fill in both PAOM_DATABASE_URL* values and SESSION_SECRET at minimum
 npm install
 npx prisma migrate dev
 npm run db:seed
